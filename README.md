@@ -3,8 +3,9 @@
 수능 끝난 기념, 대지고등학교 캠퍼스를 3D로 누비며 **폭죽 · 부스트 돌진 · 종이비행기 · 시험지 폭풍**으로
 건물을 팡팡 날려버리는 캠퍼스 해방 파티 아케이드 게임입니다. (Three.js · 빌드 스텝 없음)
 
-- 플레이 주소: <https://hwangyj1245-code.github.io/daeji-escape-3d/>
-- 저장소: <https://github.com/hwangyj1245-code/daeji-escape-3d>
+- 플레이 주소: <https://hwangyj1245-code.github.io/yejun/>
+- 저장소: <https://github.com/hwangyj1245-code/yejun>
+  (저장소 이름이 `yejun` 이라 주소도 `/yejun/` 입니다. 저장소 Settings에서 이름을 바꾸면 주소도 따라 바뀝니다.)
 
 > 현실적 폭력·살상 묘사는 없습니다. 자동차도 사람도 다치지 않고, 건물은 만화처럼 뭉게 연기와
 > 색종이·파편 블록과 함께 무너져 내립니다.
@@ -50,7 +51,7 @@
 ## 실행 방법
 
 ### GitHub Pages (바로 플레이)
-<https://hwangyj1245-code.github.io/daeji-escape-3d/> — 이 저장소의 `main` 브랜치 루트를 그대로 서빙합니다. 빌드 없음.
+<https://hwangyj1245-code.github.io/yejun/> — 이 저장소의 `main` 브랜치 루트를 그대로 서빙합니다. 빌드 없음.
 
 ### 내 PC에서 로컬 서버로 실행
 ```bash
@@ -62,7 +63,7 @@ ES 모듈(`import`)과 importmap을 쓰므로 `index.html`을 파일로 직접 �
 로컬 서버나 정적 호스팅으로 여세요.
 
 ### Replit
-1. Replit에서 **Import from GitHub** → `hwangyj1245-code/daeji-escape-3d` 를 고릅니다.
+1. Replit에서 **Import from GitHub** → `hwangyj1245-code/yejun` 을 고릅니다.
 2. (선택) `.replit` 파일이 없으면 셸에서 `python3 -m http.server 8080` 실행 후 Webview를 엽니다.
 3. 별도 설치·빌드 없이 그대로 동작합니다. 인터넷에서 Three.js(`three@0.170.0`) ES 모듈을 CDN으로 불러옵니다.
 
