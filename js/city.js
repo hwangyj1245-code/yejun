@@ -928,19 +928,17 @@ export function createCampus(scene) {
   addWall(122, -17, 1.0, 166, 2.4);
   addWall(0, -100, 245, 1.0, 2.4);
   const postMat = new THREE.MeshStandardMaterial({ color: 0xc9c1b0, roughness: 0.9 });
-  for (let s = -1; s <= 1; s += 2) {
-    for (let i = 1; i <= 8; i++) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.0, 1.3), postMat);
-      post.position.set(s * (15.4 + (i - 1) * 14.0), 1.5, 66);
-      post.castShadow = true; root.add(post);
-    }
-  }
-  for (let i = 0; i < 12; i++) {
-    for (let s = -1; s <= 1; s += 2) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.0, 1.3), postMat);
-      post.position.set(s * 122, 1.5, 52 - i * 13.5); root.add(post);
-    }
-  }
+  // 담장 기둥 40개 → GPU 인스턴싱(1 드로우콜)
+  (function () {
+    const pts = [];
+    for (let s = -1; s <= 1; s += 2) for (let i = 1; i <= 8; i++) pts.push([s * (15.4 + (i - 1) * 14.0), 66]);
+    for (let i = 0; i < 12; i++) for (let s = -1; s <= 1; s += 2) pts.push([s * 122, 52 - i * 13.5]);
+    const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 3.0, 1.3), postMat, pts.length);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < pts.length; i++) { dm.position.set(pts[i][0], 1.5, pts[i][1]); dm.updateMatrix(); inst.setMatrixAt(i, dm.matrix); }
+    inst.instanceMatrix.needsUpdate = true; inst.castShadow = true; inst.receiveShadow = true;
+    root.add(inst);
+  })();
 
   // =====================================================================
   // 앞마당 — 아담한 모래(마사토) 운동장 + 흰 골대 2개
@@ -956,7 +954,7 @@ export function createCampus(scene) {
 
   const sandRough = grainTexture(33, 96); sandRough.repeat.set(16, 10);
   const sandMat = new THREE.MeshStandardMaterial({ map: sandTexture(), roughness: 0.97, roughnessMap: sandRough, bumpMap: sandRough, bumpScale: 0.7, metalness: 0.0 });
-  const sand = new THREE.Mesh(new THREE.CircleGeometry(1, 72), sandMat);
+  const sand = new THREE.Mesh(new THREE.CircleGeometry(1, 96), sandMat);
   sand.rotation.x = -Math.PI / 2;
   sand.scale.set(RX, RZ, 1);
   sand.position.set(FX, 0.04, FZ);
@@ -979,14 +977,19 @@ export function createCampus(scene) {
     const g = new THREE.Group(); g.position.set(gx, 0, FZ);
     const halfW = 2.8, h = 2.1, depth = 1.4;
     for (let s = -1; s <= 1; s += 2) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, h, 10), postMatW);
+      // 고폴리 흰 골대: 둥근 포스트(24각) + 둥근 캡
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, h, 24), postMatW);
       post.position.set(0, h / 2, s * halfW); post.castShadow = true; g.add(post);
-      const backPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h * 0.62, 8), postMatW);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), postMatW);
+      cap.position.set(0, h, s * halfW); g.add(cap);
+      const backPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h * 0.62, 18), postMatW);
       backPost.position.set(dir * depth, h * 0.31, s * halfW); g.add(backPost);
-      const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, depth, 8), postMatW);
+      const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, depth, 16), postMatW);
       topBar.rotation.z = Math.PI / 2; topBar.position.set(dir * depth / 2, h, s * halfW); g.add(topBar);
+      const corner = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), postMatW);
+      corner.position.set(0, h, s * halfW); g.add(corner);
     }
-    const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, halfW * 2, 10), postMatW);
+    const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, halfW * 2, 24), postMatW);
     cross.rotation.x = Math.PI / 2; cross.position.set(0, h, 0); cross.castShadow = true; g.add(cross);
     const backNet = new THREE.Mesh(new THREE.PlaneGeometry(halfW * 2, h), netMat);
     backNet.rotation.y = Math.PI / 2; backNet.position.set(dir * depth, h / 2, 0); g.add(backNet);
@@ -1060,13 +1063,13 @@ export function createCampus(scene) {
   function addHoop(hz, dir) {
     const g = new THREE.Group(); g.position.set(COURT_POS.x, 0, hz);
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 1.2), hoopPoleMat); base.position.set(0, 0.12, dir * 1.5); g.add(base);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.5, 10), hoopPoleMat);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.5, 20), hoopPoleMat);
     pole.position.set(0, 1.75, dir * 1.5); pole.castShadow = true; g.add(pole);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 1.3), hoopPoleMat);
     arm.position.set(0, 3.35, dir * 0.9); g.add(arm);
-    const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.08), boardMat);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 0.08), boardMat);  // 백보드
     board.position.set(0, 3.45, dir * 0.3); board.castShadow = true; g.add(board);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 8, 20), rimMat);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 12, 32), rimMat);
     rim.rotation.x = Math.PI / 2; rim.position.set(0, 2.95, -dir * 0.15); g.add(rim);
     courtGroup.add(g);
     colliders.push({ minX: COURT_POS.x - 0.7, maxX: COURT_POS.x + 0.7, minZ: hz + dir * 1.5 - 0.7, maxZ: hz + dir * 1.5 + 0.7, building: null, active: true, tag: 'hoop' });
@@ -1082,16 +1085,24 @@ export function createCampus(scene) {
   // 중정 화단 2개 (A/B라인 안쪽 벽면을 따라)
   const planterMat = new THREE.MeshStandardMaterial({ color: 0xa9a498, roughness: 0.92 });
   const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4c6a3e, roughness: 0.92 });
-  for (let s = -1; s <= 1; s += 2) {
-    const px = s * 27.0;
-    const pl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 13), planterMat);
-    pl.position.set(px, 0.36, 8); pl.castShadow = true; pl.receiveShadow = true; courtGroup.add(pl);
-    for (let k = -2; k <= 2; k++) {
-      const sh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), shrubMat);
-      sh.position.set(px, 0.95, 8 + k * 2.4); sh.scale.set(1.0, 0.8, 1.3); sh.castShadow = true; courtGroup.add(sh);
+  (function () {
+    const shrubs = [];
+    for (let s = -1; s <= 1; s += 2) {
+      const px = s * 27.0;
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 13), planterMat);
+      pl.position.set(px, 0.36, 8); pl.castShadow = true; pl.receiveShadow = true; courtGroup.add(pl);
+      for (let k = -2; k <= 2; k++) shrubs.push([px, 0.95, 8 + k * 2.4]);
+      colliders.push({ minX: px - 1.0, maxX: px + 1.0, minZ: 8 - 6.5, maxZ: 8 + 6.5, building: null, active: true, tag: 'planter' });
     }
-    colliders.push({ minX: px - 1.0, maxX: px + 1.0, minZ: 8 - 6.5, maxZ: 8 + 6.5, building: null, active: true, tag: 'planter' });
-  }
+    // 화단 관목 10그루 → 인스턴싱(1 드로우콜), 고폴리 구체
+    const inst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.62, 2), shrubMat, shrubs.length);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < shrubs.length; i++) {
+      dm.position.set(shrubs[i][0], shrubs[i][1], shrubs[i][2]); dm.scale.set(1.0, 0.8, 1.3); dm.rotation.set(0, i * 0.7, 0); dm.updateMatrix();
+      inst.setMatrixAt(i, dm.matrix);
+    }
+    inst.instanceMatrix.needsUpdate = true; inst.castShadow = true; courtGroup.add(inst);
+  })();
 
   // =====================================================================
   // 건물들 (ㄷ자 본관 + 별관)
@@ -1206,14 +1217,14 @@ export function createCampus(scene) {
       const r = def.d / 2;
       const rise = def.archRise !== undefined ? def.archRise : r * 0.5;
       const sy = rise / r;
-      const archGeo = new THREE.CylinderGeometry(r, r, def.w + 0.3, 28, 1, true, -Math.PI / 2, Math.PI);
+      const archGeo = new THREE.CylinderGeometry(r, r, def.w + 0.3, 56, 1, true, -Math.PI / 2, Math.PI);
       archGeo.rotateX(-Math.PI / 2); archGeo.rotateY(Math.PI / 2);
       const mrt = metalRoofTexture(def.theme.seed || 1);
       mrt.repeat.set(Math.max(4, Math.round(Math.PI * r / 2.6)), 1);
       const archMat = new THREE.MeshStandardMaterial({ map: mrt, color: 0xffffff, roughness: 0.55, metalness: 0.3, side: THREE.DoubleSide });
       const arch = new THREE.Mesh(archGeo, archMat);
       arch.position.y = boxH; arch.scale.y = sy; arch.castShadow = true; group.add(arch);
-      const capGeo = new THREE.CircleGeometry(r, 28, 0, Math.PI);
+      const capGeo = new THREE.CircleGeometry(r, 48, 0, Math.PI);
       const capMat = new THREE.MeshStandardMaterial({ color: def.theme.wall || '#c9c6bd', roughness: 0.9, side: THREE.DoubleSide });
       for (let s = -1; s <= 1; s += 2) {
         const cap = new THREE.Mesh(capGeo, capMat);
@@ -1343,22 +1354,9 @@ export function createCampus(scene) {
   // 가로수(딥 올리브/포레스트 그린) · 가로등 · 국기봉 · 대나무
   // =====================================================================
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5e4a39, roughness: 0.95 });
-  const leafMats = [
-    new THREE.MeshStandardMaterial({ color: 0x4a6b3f, roughness: 0.92 }),
-    new THREE.MeshStandardMaterial({ color: 0x557a48, roughness: 0.92 }),
-    new THREE.MeshStandardMaterial({ color: 0x3f5c3a, roughness: 0.92 }),
-  ];
-  const trunkGeo = new THREE.CylinderGeometry(0.24, 0.36, 3.4, 8);
-  const leafGeoA = new THREE.IcosahedronGeometry(1.9, 1);
-  const leafGeoB = new THREE.IcosahedronGeometry(1.3, 1);
-  function addTree(x, z, s, leafIdx) {
-    const t = new THREE.Group(); t.position.set(x, 0, z);
-    const trunk = new THREE.Mesh(trunkGeo, trunkMat); trunk.position.y = 1.7; trunk.castShadow = true; t.add(trunk);
-    const l1 = new THREE.Mesh(leafGeoA, leafMats[leafIdx % 3]); l1.position.y = 4.5 * s; l1.scale.setScalar(s); l1.castShadow = true; t.add(l1);
-    const l2 = new THREE.Mesh(leafGeoB, leafMats[(leafIdx + 1) % 3]); l2.position.set(0.7 * s, 5.8 * s, 0.3 * s); l2.castShadow = true; t.add(l2);
-    const l3 = new THREE.Mesh(leafGeoB, leafMats[(leafIdx + 2) % 3]); l3.position.set(-0.65 * s, 5.4 * s, -0.4 * s); l3.scale.setScalar(0.92); l3.castShadow = true; t.add(l3);
-    root.add(t);
-  }
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 });   // 인스턴스별 색(딥 올리브/포레스트)
+  const treeList = [];   // [x, z, s, leafIdx] — 전부 GPU 인스턴싱으로 한 번에 그림
+  function addTree(x, z, s, leafIdx) { treeList.push([x, z, s, leafIdx]); }
   let treeSeed = 1;
   // 도로변 가로수 (남쪽 인도)
   for (let x = -150; x <= 150; x += 15) {
@@ -1379,6 +1377,34 @@ export function createCampus(scene) {
     [-98, 30], [98, 24], [-110, -8], [110, -10],
   ];
   for (let i = 0; i < campusTrees.length; i++) addTree(campusTrees[i][0], campusTrees[i][1], 0.88 + (i % 3) * 0.07, treeSeed++);
+  // 가로수 일괄 GPU 인스턴싱: 줄기 1 + 고폴리 수관 A(디테일 2) 1 + 수관 B 2 = 드로우콜 4
+  (function buildStreetTrees() {
+    const n = treeList.length;
+    if (!n) return;
+    const trunkGeo = new THREE.CylinderGeometry(0.24, 0.36, 3.4, 12);
+    const leafGeoA = new THREE.IcosahedronGeometry(1.9, 2);
+    const leafGeoB = new THREE.IcosahedronGeometry(1.3, 1);
+    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, n);
+    const la = new THREE.InstancedMesh(leafGeoA, leafMat, n);
+    const lb1 = new THREE.InstancedMesh(leafGeoB, leafMat, n);
+    const lb2 = new THREE.InstancedMesh(leafGeoB, leafMat, n);
+    const dm = new THREE.Object3D(); const c = new THREE.Color();
+    const pal = [0x4a6b3f, 0x557a48, 0x3f5c3a, 0x46653c, 0x51744a];
+    for (let i = 0; i < n; i++) {
+      const x = treeList[i][0], z = treeList[i][1], sc = treeList[i][2], k = treeList[i][3];
+      dm.position.set(x, 0, z); dm.rotation.set(0, k * 0.9, 0); dm.scale.set(sc, sc, sc); dm.updateMatrix(); trunks.setMatrixAt(i, dm.matrix);
+      dm.position.set(x, 4.5 * sc, z); dm.rotation.set(k * 0.4, k * 0.8, 0); dm.scale.set(sc, sc * 0.95, sc); dm.updateMatrix();
+      la.setMatrixAt(i, dm.matrix); c.setHex(pal[k % pal.length]); la.setColorAt(i, c);
+      dm.position.set(x + 0.7 * sc, 5.8 * sc, z + 0.3 * sc); dm.rotation.set(k * 0.3, k * 1.1, 0.3); dm.scale.set(sc, sc * 0.92, sc); dm.updateMatrix();
+      lb1.setMatrixAt(i, dm.matrix); c.setHex(pal[(k + 1) % pal.length]); lb1.setColorAt(i, c);
+      dm.position.set(x - 0.65 * sc, 5.4 * sc, z - 0.4 * sc); dm.rotation.set(0.2, k * 0.6, 0.4); dm.scale.set(sc * 0.92, sc * 0.86, sc * 0.92); dm.updateMatrix();
+      lb2.setMatrixAt(i, dm.matrix); c.setHex(pal[(k + 2) % pal.length]); lb2.setColorAt(i, c);
+    }
+    trunks.instanceMatrix.needsUpdate = true; la.instanceMatrix.needsUpdate = true; lb1.instanceMatrix.needsUpdate = true; lb2.instanceMatrix.needsUpdate = true;
+    la.instanceColor.needsUpdate = true; lb1.instanceColor.needsUpdate = true; lb2.instanceColor.needsUpdate = true;
+    trunks.castShadow = true; la.castShadow = true; lb1.castShadow = true; lb2.castShadow = true; la.receiveShadow = true; lb1.receiveShadow = true; lb2.receiveShadow = true;
+    root.add(trunks); root.add(la); root.add(lb1); root.add(lb2);
+  })();
 
   // 국기봉 3개 (중정 북서쪽, 시계탑 앞)
   const flagPoleMat = new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.3, metalness: 0.7 });
@@ -1396,15 +1422,9 @@ export function createCampus(scene) {
   const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.5, metalness: 0.5 });
   const lampHeadMat = new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xffe9a8, emissiveIntensity: 0.15, roughness: 0.4 });
   lampMats.push(lampHeadMat);
+  const lampList = [];   // 가로등도 GPU 인스턴싱(기둥·팔·헤드 3 드로우콜)
   function addLamp(x, z, rotY) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY || 0;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 7.6, 8), lampPoleMat);
-    pole.position.y = 3.8; pole.castShadow = true; g.add(pole);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1.9), lampPoleMat);
-    arm.position.set(0, 7.5, 0.95); g.add(arm);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 1.1), lampHeadMat);
-    head.position.set(0, 7.38, 1.85); g.add(head);
-    root.add(g);
+    lampList.push([x, z, rotY || 0]);
     colliders.push({ minX: x - 0.35, maxX: x + 0.35, minZ: z - 0.35, maxZ: z + 0.35, building: null, active: true, tag: 'lamp' });
   }
   const roadLampX = [-120, -84, -40, -22, 22, 40, 84, 120];
@@ -1414,6 +1434,24 @@ export function createCampus(scene) {
   addLamp(22, 30.5, -Math.PI / 2); addLamp(-20, 30.5, Math.PI / 2);
   addLamp(-44, 30, Math.PI); addLamp(56, 30, Math.PI);
   addLamp(88, 34, Math.PI); addLamp(-88, 36, 0);
+  (function buildLamps() {
+    const n = lampList.length;
+    const poleI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.2, 7.6, 14), lampPoleMat, n);
+    const armI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.16, 1.9), lampPoleMat, n);
+    const headI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.2, 1.1), lampHeadMat, n);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < n; i++) {
+      const x = lampList[i][0], z = lampList[i][1], r = lampList[i][2];
+      dm.rotation.set(0, 0, 0);
+      dm.position.set(x, 3.8, z); dm.updateMatrix(); poleI.setMatrixAt(i, dm.matrix);
+      dm.rotation.set(0, r, 0);
+      dm.position.set(x + Math.sin(r) * 0.95, 7.5, z + Math.cos(r) * 0.95); dm.updateMatrix(); armI.setMatrixAt(i, dm.matrix);
+      dm.position.set(x + Math.sin(r) * 1.85, 7.38, z + Math.cos(r) * 1.85); dm.updateMatrix(); headI.setMatrixAt(i, dm.matrix);
+    }
+    poleI.instanceMatrix.needsUpdate = true; armI.instanceMatrix.needsUpdate = true; headI.instanceMatrix.needsUpdate = true;
+    poleI.castShadow = true; headI.castShadow = true;
+    root.add(poleI); root.add(armI); root.add(headI);
+  })();
 
   // 밤 조명
   function addNightLight(x, y, z, color, base, dist, decay) {
@@ -1437,33 +1475,42 @@ export function createCampus(scene) {
   pond.name = 'pond';
   pond.position.set(POND.x, 0, POND.z);
   root.add(pond);
-  const pondRim = new THREE.Mesh(new THREE.RingGeometry(0.93, 1.17, 48), new THREE.MeshStandardMaterial({ color: 0x8b887f, roughness: 0.95, side: THREE.DoubleSide }));
+  const pondRim = new THREE.Mesh(new THREE.RingGeometry(0.93, 1.17, 96), new THREE.MeshStandardMaterial({ color: 0x8b887f, roughness: 0.95, side: THREE.DoubleSide }));
   pondRim.rotation.x = -Math.PI / 2; pondRim.scale.set(POND.rx, POND.rz, 1); pondRim.position.y = 0.035; pondRim.receiveShadow = true; pond.add(pondRim);
-  const pondWater = new THREE.Mesh(new THREE.CircleGeometry(0.95, 48), new THREE.MeshStandardMaterial({ color: 0x2c6a6d, roughness: 0.12, metalness: 0.35, emissive: 0x0b2a2d, emissiveIntensity: 0.3 }));
+  const pondWater = new THREE.Mesh(new THREE.CircleGeometry(0.95, 96), new THREE.MeshStandardMaterial({ color: 0x2c6a6d, roughness: 0.12, metalness: 0.35, emissive: 0x0b2a2d, emissiveIntensity: 0.3 }));
   pondWater.rotation.x = -Math.PI / 2; pondWater.scale.set(POND.rx, POND.rz, 1); pondWater.position.y = 0.05; pond.add(pondWater);
-  const pondRipple = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.47, 40), new THREE.MeshBasicMaterial({ color: 0xa8d8d6, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }));
+  const pondRipple = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.47, 72), new THREE.MeshBasicMaterial({ color: 0xa8d8d6, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }));
   pondRipple.rotation.x = -Math.PI / 2; pondRipple.scale.set(POND.rx, POND.rz, 1); pondRipple.position.y = 0.06; pond.add(pondRipple);
   const padMat = new THREE.MeshStandardMaterial({ color: 0x4c7a4a, roughness: 0.82, side: THREE.DoubleSide });
   const padPos = [[-3.1, 1.1, 0.85], [2.1, -1.2, 0.65], [3.5, 1.5, 0.55], [-1.4, -1.6, 0.6], [0.9, 2.1, 0.5]];
   for (let i = 0; i < padPos.length; i++) {
-    const pd = new THREE.Mesh(new THREE.CircleGeometry(padPos[i][2], 14), padMat);
+    const pd = new THREE.Mesh(new THREE.CircleGeometry(padPos[i][2], 28), padMat);
     pd.rotation.x = -Math.PI / 2; pd.position.set(padPos[i][0], 0.065, padPos[i][1]); pond.add(pd);
   }
   // 갈대/수초
   const reedMat = new THREE.MeshStandardMaterial({ color: 0x6b7a4a, roughness: 0.9 });
   const reedPos = [[-6.6, 2.2], [-5.9, 3.1], [-7.0, 3.0], [6.4, -1.8], [7.0, -0.9], [5.8, -2.6], [1.0, 4.6], [-0.2, 4.9]];
   for (let i = 0; i < reedPos.length; i++) {
-    const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.3 + (i % 3) * 0.35, 5), reedMat);
+    const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.3 + (i % 3) * 0.35, 8), reedMat);
     rd.position.set(reedPos[i][0], 0.7, reedPos[i][1]); pond.add(rd);
   }
   // 돌 테두리 (작은 돌들)
-  const stoneCols = [0x9a958a, 0x85827a, 0xb0ab9e];
-  for (let i = 0; i < 20; i++) {
-    const a = (i / 20) * Math.PI * 2;
-    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.44 + (i % 3) * 0.1, 0), new THREE.MeshStandardMaterial({ color: stoneCols[i % 3], roughness: 0.95 }));
-    st.position.set(Math.cos(a) * POND.rx * 1.13, 0.22, Math.sin(a) * POND.rz * 1.13);
-    st.rotation.set(i * 0.7, i * 1.3, i * 0.4); st.castShadow = true; pond.add(st);
-  }
+  // 연못 돌 테두리 26개 → 인스턴싱(1 드로우콜) + 고폴리 둥근 돌(디테일 1)
+  (function () {
+    const N = 26;
+    const cols = [0x9a958a, 0x85827a, 0xb0ab9e];
+    const inst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }), N);
+    const dm = new THREE.Object3D(); const c = new THREE.Color();
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const sc = 0.44 + (i % 3) * 0.1;
+      dm.position.set(Math.cos(a) * POND.rx * 1.13, 0.22, Math.sin(a) * POND.rz * 1.13);
+      dm.rotation.set(i * 0.7, i * 1.3, i * 0.4); dm.scale.set(sc, sc * 0.78, sc); dm.updateMatrix();
+      inst.setMatrixAt(i, dm.matrix); c.setHex(cols[i % 3]); inst.setColorAt(i, c);
+    }
+    inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true; inst.castShadow = true; inst.receiveShadow = true;
+    pond.add(inst);
+  })();
   // 연못 표지석
   const pondSign = makeSignMesh('대지고 연못', { w: 3.4, h: 0.85 });
   pondSign.position.set(-3.2, 1.0, 7.0); pondSign.rotation.x = -0.35; pond.add(pondSign);

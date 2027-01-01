@@ -91,22 +91,34 @@ export class Car {
     add(box(1.98, 0.2, 3.5, darkMat), 0, 0.5, 0);
     add(box(1.78, 0.16, 1.3, bodyMat), 0, 1.07, 1.36, 0.1);            // 보닛
     add(box(1.78, 0.16, 0.9, bodyMat), 0, 1.07, -1.6, -0.06);           // 트렁크
-    // 유리 캐빈
-    this.cabin = add(box(1.58, 0.56, 1.85, glassMat), 0, 1.37, -0.12);
-    this.cabin.castShadow = false;
-    add(box(1.46, 0.1, 1.52, bodyMat), 0, 1.69, -0.2);                  // 지붕
-    // 기둥
-    for (let sx = -1; sx <= 1; sx += 2) {
-      add(box(0.1, 0.6, 0.13, bodyMat), sx * 0.76, 1.37, 0.76);
-      add(box(0.1, 0.6, 0.13, bodyMat), sx * 0.76, 1.37, -1.0);
-    }
+    // 유리 캐빈 — 고폴리(베벨 익스트루전): 비스듬한 앞유리·뒷유리가 있는 그린하우스
+    (function () {
+      const cs = new THREE.Shape();
+      cs.moveTo(-1.02, 0); cs.lineTo(0.9, 0); cs.lineTo(0.46, 0.56); cs.lineTo(-0.68, 0.56); cs.closePath();
+      const cg = new THREE.ExtrudeGeometry(cs, { depth: 1.36, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.07, bevelSegments: 3, curveSegments: 6 });
+      cg.translate(0, 0, -0.68);
+      cg.rotateY(-Math.PI / 2);
+      cg.computeVertexNormals();
+      this.cabin = new THREE.Mesh(cg, glassMat);
+      this.cabin.position.set(0, 1.09, -0.06);
+      this.cabin.castShadow = false;
+      this.chassis.add(this.cabin);
+      // 얇은 창틀 트림 (유리 아래 검은 띠)
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 1.88), darkMat);
+      trim.position.set(0, 1.11, -0.07); this.chassis.add(trim);
+    })();
+    add(box(1.42, 0.09, 1.18, bodyMat), 0, 1.7, -0.14);                  // 루프 패널
     // 범퍼
     add(box(1.98, 0.32, 0.3, darkMat), 0, 0.6, 2.08);
     add(box(1.98, 0.32, 0.3, darkMat), 0, 0.6, -2.08);
-    // 헤드라이트 / 테일라이트
+    // 헤드라이트 / 테일라이트 — 고폴리 둥근 렌즈(구 20세그먼트)
     for (let sx = -1; sx <= 1; sx += 2) {
-      add(box(0.42, 0.15, 0.1, this.headMat), sx * 0.6, 0.9, 2.11);
-      add(box(0.46, 0.13, 0.1, this.tailMat), sx * 0.62, 0.92, -2.11);
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), this.headMat);
+      hl.scale.set(1.42, 0.72, 0.62); hl.position.set(sx * 0.6, 0.9, 2.05); this.chassis.add(hl);
+      const ch = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.03, 8, 22), darkMat);
+      ch.scale.set(1.42, 0.72, 1); ch.position.set(sx * 0.6, 0.9, 2.13); this.chassis.add(ch);
+      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12), this.tailMat);
+      tl.scale.set(1.55, 0.62, 0.52); tl.position.set(sx * 0.62, 0.92, -2.06); this.chassis.add(tl);
     }
     // 리어 스포일러
     add(box(1.86, 0.07, 0.42, darkMat), 0, 1.32, -2.0);
@@ -128,16 +140,16 @@ export class Car {
     }
     // 지붕 폭죽 발사대 2문
     for (let sx = -1; sx <= 1; sx += 2) {
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.95, 10), accentMat);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.95, 20), accentMat);
       tube.position.set(sx * 0.33, 1.99, -0.42); tube.rotation.x = -0.6; tube.castShadow = true;
       this.chassis.add(tube);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.12, 10), darkMat);
-      rim.position.set(sx * 0.33, 2.24, -0.26); rim.rotation.x = -0.6;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 10, 24), accentMat);
+      rim.position.set(sx * 0.33, 2.24, -0.26); rim.rotation.x = -0.6 + Math.PI / 2;   // 발사대 입구 링(관 축에 정렬)
       this.chassis.add(rim);
     }
     // 배기구
     for (let sx = -1; sx <= 1; sx += 2) {
-      const ex = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.34, 8), darkMat);
+      const ex = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.34, 16), darkMat);
       ex.rotation.x = Math.PI / 2; ex.position.set(sx * 0.42, 0.44, -2.16);
       this.chassis.add(ex);
     }
@@ -147,18 +159,20 @@ export class Car {
     const flameInnerMat = new THREE.MeshBasicMaterial({ color: 0xfff3a8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
     this.flameOuterMat = flameOuterMat; this.flameInnerMat = flameInnerMat;
     for (let sx = -1; sx <= 1; sx += 2) {
-      const outer = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.6, 10), flameOuterMat);
+      const outer = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.6, 18), flameOuterMat);
       outer.rotation.x = -Math.PI / 2; outer.position.set(sx * 0.42, 0.5, -3.05);
       outer.visible = false; this.group.add(outer); this.flames.push(outer);
-      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.13, 1.05, 8), flameInnerMat);
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.13, 1.05, 14), flameInnerMat);
       inner.rotation.x = -Math.PI / 2; inner.position.set(sx * 0.42, 0.5, -2.82);
       inner.visible = false; this.group.add(inner); this.flames.push(inner);
     }
 
     // ---------- 바퀴 4개 ----------
-    const tireGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.36, 20); tireGeo.rotateZ(Math.PI / 2);
-    const hubGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.38, 12); hubGeo.rotateZ(Math.PI / 2);
-    const spokeGeo = new THREE.BoxGeometry(0.4, 0.09, 0.4);
+    // 고폴리 바퀴: 타이어 36각 + 허브 24각 + 6-스포크 + 크롬 허브캡
+    const tireGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.36, 36); tireGeo.rotateZ(Math.PI / 2);
+    const hubGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.38, 24); hubGeo.rotateZ(Math.PI / 2);
+    const spokeGeo = new THREE.BoxGeometry(0.4, 0.075, 0.075);
+    const capGeo = new THREE.SphereGeometry(0.1, 16, 12);
     const tireMat = new THREE.MeshStandardMaterial({ color: 0x15161d, roughness: 0.9 });
     const hubMat = new THREE.MeshStandardMaterial({ color: 0xdfe3ec, roughness: 0.3, metalness: 0.7 });
     const wheelPos = [
@@ -173,8 +187,16 @@ export class Car {
       const wheel = new THREE.Group();
       const tire = new THREE.Mesh(tireGeo, tireMat); tire.castShadow = true;
       const hub = new THREE.Mesh(hubGeo, hubMat);
-      const spoke = new THREE.Mesh(spokeGeo, hubMat);
-      wheel.add(tire); wheel.add(hub); wheel.add(spoke);
+      wheel.add(tire); wheel.add(hub);
+      for (let sk = 0; sk < 3; sk++) {
+        const spoke = new THREE.Mesh(spokeGeo, hubMat);
+        spoke.rotation.x = sk * Math.PI / 3;
+        wheel.add(spoke);
+      }
+      for (let sx2 = -1; sx2 <= 1; sx2 += 2) {
+        const cap = new THREE.Mesh(capGeo, hubMat);
+        cap.scale.set(0.55, 1, 1); cap.position.x = sx2 * 0.2; wheel.add(cap);
+      }
       pivot.add(wheel);
       this.wheels.push(wheel);
       if (isFront) this.frontPivots.push(pivot);
