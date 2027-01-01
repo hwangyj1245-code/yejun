@@ -4,10 +4,10 @@
 //   시작 화면 시네마틱 카메라 · 미니맵 · Web Audio 효과음 · 게임 진행
 // =====================================================================
 import * as THREE from 'three';
-import { createCampus } from './city.js?v=7';
-import { Car } from './car.js?v=7';
-import { DroneSquad } from './police.js?v=7';
-import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=7';
+import { createCampus } from './city.js?v=8';
+import { Car } from './car.js?v=8';
+import { DroneSquad } from './police.js?v=8';
+import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=8';
 
 // ---------- 에러 수집 (검증·디버그용) ----------
 const errors = window.__daejiErrors || [];
@@ -1147,6 +1147,11 @@ function boot() {
     squad.setStars(S.stars, S.now, car, campus.colliders);
 
     chaseCamera(dt);
+    if (freeCam) {
+      camera.position.set(freeCam.x, freeCam.y, freeCam.z);
+      camera.lookAt(freeCam.lx, freeCam.ly, freeCam.lz);
+      if (Math.abs(camera.fov - 45) > 0.01) { camera.fov = 45; camera.updateProjectionMatrix(); }
+    }
     // ---------- 모션 블러 강도: 속도² + 부스트 + 급회전 + 폭발 킥 ----------
     const spdKn = clamp(Math.abs(car.speed) / 44, 0, 1);
     const turnRate = Math.abs(car.heading - prevHeading) / Math.max(0.001, dt);
@@ -1178,6 +1183,7 @@ function boot() {
   updateEnv(0.016);
 
   let forceTopView = false;
+  let freeCam = null;
   let frameCount = 0;
   let lastDrawCalls = 0;
   let lastTriangles = 0;
@@ -1246,6 +1252,7 @@ function boot() {
         combo: S.combo, bestCombo: S.bestCombo,
         shots: S.shots, planes: S.planes, storms: S.storms, dronesDown: S.dronesDown, collapses: S.collapses,
         dronesAlive: alive,
+        chasers: squad.drones.filter(function (d) { return d.alive; }).map(function (d) { return { x: Math.round(d.x), z: Math.round(d.z), chief: !!d.chief }; }),
         car: { x: Math.round(car.pos.x * 100) / 100, z: Math.round(car.pos.z * 100) / 100, heading: Math.round(car.heading * 1000) / 1000, speed: Math.round(car.speed * 100) / 100, kmh: Math.round(car.getSpeedKmh()), boosting: car.boosting, boostFuel: Math.round(car.boostFuel) },
         camera: { x: Math.round(camera.position.x * 10) / 10, y: Math.round(camera.position.y * 10) / 10, z: Math.round(camera.position.z * 10) / 10 },
         fx: effects.getCounts(),
@@ -1287,6 +1294,10 @@ function boot() {
       warp: function (x, z, h) { car.reset(x, z, h === undefined ? car.heading : h); camState.inited = false; },
       setProgressStars: function (n) { S.stars = n; },
       topView: function (on) { forceTopView = !!on; if (!on) camera.up.set(0, 1, 0); },
+      freeCam: function (x, y, z, lx, ly, lz) {
+        if (x === null || x === undefined) { freeCam = null; return; }
+        freeCam = { x: x, y: y, z: z, lx: lx, ly: ly, lz: lz };
+      },
       forceStars: function (n) { S.progress = Math.max(S.progress, n >= 5 ? 65 : n >= 4 ? 42 : n >= 3 ? 24 : n >= 2 ? 10 : 1); },
       camAt: function (x, y, z, lx, ly, lz) { forceTopView = false; camera.up.set(0, 1, 0); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); camState.inited = false; },
     };

@@ -1033,9 +1033,12 @@ export function createCampus(scene) {
   // 코트 바깥 우레탄 여유 바닥 (얇은 짙은 블루 테두리)
   const courtEdgeMat = new THREE.MeshStandardMaterial({ color: 0x2c5f96, roughness: 0.8 });
   for (let i = 0; i < 4; i++) {
-    const horiz = i < 2;
+    const horiz = i < 2;   // 0=북, 1=남, 2=서, 3=동 테두리
     const e = new THREE.Mesh(new THREE.BoxGeometry(horiz ? COURT_POS.w + 0.9 : 0.45, 0.12, horiz ? 0.45 : COURT_POS.d + 0.9), courtEdgeMat);
-    e.position.set(COURT_POS.x + (i === 1 ? 1 : i === 3 ? -1 : 0) * (COURT_POS.w / 2 + 0.225), 0.03, COURT_POS.z + (i === 0 ? -1 : i === 2 ? 1 : 0) * (COURT_POS.d / 2 + 0.225));
+    const ox = horiz ? 0 : (i === 2 ? -1 : 1) * (COURT_POS.w / 2 + 0.225);
+    const oz = horiz ? (i === 0 ? -1 : 1) * (COURT_POS.d / 2 + 0.225) : 0;
+    e.position.set(COURT_POS.x + ox, 0.03, COURT_POS.z + oz);
+    e.receiveShadow = true;
     courtGroup.add(e);
   }
   // 농구 골대 2개 (동/서 끝 — 로컬 z축을 월드 x축으로 회전)
@@ -1540,8 +1543,8 @@ export function createCampus(scene) {
     }
     // 파란/적갈 줄무늬 아치형 캐노피 (길이 30m, 폭 6m)
     const stripeTex = makeCanvas(64, 64, (c2) => {
-      c2.fillStyle = '#3b6ea8'; c2.fillRect(0, 0, 64, 30);
-      c2.fillStyle = '#9b5a49'; c2.fillRect(0, 32, 64, 32);
+      c2.fillStyle = '#40648c'; c2.fillRect(0, 0, 64, 30);
+      c2.fillStyle = '#8c5c4e'; c2.fillRect(0, 32, 64, 32);
       c2.fillStyle = 'rgba(0,0,0,0.16)'; c2.fillRect(0, 29, 64, 3);
     });
     stripeTex.wrapS = THREE.RepeatWrapping; stripeTex.wrapT = THREE.RepeatWrapping;
