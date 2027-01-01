@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="description" content="대지고 팡팡 폭파 3D — 수능 끝 기념 캠퍼스 해방 파티 아케이드 (Three.js)">
+<title>대지고 팡팡 폭파 3D</title>
+<style>
+  :root {
+    --ink: #0b0b0c;
+    --glass: rgba(16, 16, 18, 0.55);
+    --glass-strong: rgba(16, 16, 18, 0.74);
+    --line: rgba(255, 255, 255, 0.20);
+    --line-soft: rgba(255, 255, 255, 0.10);
+    --txt: #f4f4f5;
+    --muted: rgba(255, 255, 255, 0.60);
+    --dim: rgba(255, 255, 255, 0.38);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--ink); color: var(--txt);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif;
+    letter-spacing: -0.01em; user-select: none; -webkit-user-select: none; touch-action: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  /* 색보정(컬러 그레이딩) + 비네트 + 폭발 섬광 */
+  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.42) 100%); }
+  #grade { position: fixed; inset: 0; pointer-events: none; z-index: 5; mix-blend-mode: soft-light; background-color: #7cbfff; opacity: 0.16; }
+  #flash { position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0; mix-blend-mode: screen; background: radial-gradient(ellipse at 50% 55%, rgba(255,246,220,0.95) 0%, rgba(255,225,170,0.65) 45%, rgba(255,200,120,0.25) 100%); will-change: opacity; }
+
+  /* ---------- 로딩 ---------- */
+  #loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #0b0b0c; transition: opacity .35s ease; }
+  #loading.hide { opacity: 0; pointer-events: none; visibility: hidden; }
+  .loading-box { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .loading-bar { width: 148px; height: 1px; background: rgba(255,255,255,0.16); overflow: hidden; position: relative; }
+  .loading-bar::after { content: ''; position: absolute; left: -40%; top: 0; width: 40%; height: 100%; background: #fff; animation: slide 1.1s ease-in-out infinite; }
+  @keyframes slide { 0% { left: -40%; } 100% { left: 100%; } }
+  #loadingText { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; color: var(--muted); text-align: center; padding: 0 20px; }
+  #loading.error .loading-bar { display: none; }
+  #loading.error #loadingText { color: #fff; letter-spacing: 0; font-size: 13px; line-height: 1.6; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; }
+  #hud.show { opacity: 1; visibility: visible; }
+  .hud-top { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+  .hud-left {
+    width: 216px; max-width: 56vw;
+    background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+    backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    padding: 12px 14px 11px; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+  }
+  .stat-row { display: flex; flex-direction: column; gap: 6px; }
+  .stat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .stat-label { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; color: var(--muted); white-space: nowrap; }
+  .stat-val { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; color: var(--txt); }
+  .stat-row.sub .stat-val { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1; }
+  .bar { height: 2px; border-radius: 2px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: var(--txt); border-radius: 2px; transition: width .15s linear; }
+  .hair { height: 1px; background: var(--line-soft); margin: 0 -14px; }
+  #durPill.low .bar-fill { animation: blink .55s steps(2, start) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .stars-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .stars { display: inline-flex; gap: 3px; flex: none; }
+  .stars .star { width: 11px; height: 11px; fill: rgba(255,255,255,0.18); transition: fill .2s ease, transform .2s ease; }
+  .stars .star.on { fill: #f4f4f5; transform: scale(1.14); }
+  .star-label { font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .top-btns { display: flex; gap: 6px; pointer-events: auto; }
+  .tbtn {
+    height: 28px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--glass);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: var(--txt); font-family: inherit; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.05em; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease, transform .08s ease;
+  }
+  .tbtn:hover { background: rgba(255,255,255,0.12); }
+  .tbtn:active { transform: scale(0.96); }
+  .tbtn.off { color: var(--dim); border-color: var(--line-soft); text-decoration: line-through; }
+  #minimap {
+    width: 112px; height: 112px; border-radius: 14px;
+    border: 1px solid var(--line); background: rgba(12,12,14,0.6);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: block; box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+  }
+
+  /* 알림 배너 / 토스트 */
+  .alert-banner {
+    position: absolute; top: calc(env(safe-area-inset-top) + 16px); left: 50%;
+    transform: translate(-50%, -8px);
+    padding: 7px 16px; border-radius: 999px;
+    background: var(--glass-strong); border: 1px solid var(--line); color: var(--txt);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    opacity: 0; transition: opacity .25s ease, transform .25s ease;
+    white-space: nowrap; max-width: 84vw; overflow: hidden; text-overflow: ellipsis;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .alert-banner.show { opacity: 1; transform: translate(-50%, 0); }
+  .alert-banner.danger { border-color: rgba(255,255,255,0.62); box-shadow: 0 0 0 1px rgba(255,255,255,0.10), 0 8px 30px rgba(0,0,0,0.42); }
+  .alert-banner.calm { border-color: var(--line-soft); color: var(--muted); }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 24%;
+    transform: translate(-50%, 6px);
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--glass-strong); border: 1px solid var(--line-soft); color: var(--txt);
+    font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+    opacity: 0; transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+    text-align: center; max-width: 84vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.boom { border-color: rgba(255,255,255,0.5); }
+  .toast.good { border-color: rgba(255,255,255,0.36); }
+  .toast.warn { border-color: rgba(255,255,255,0.66); color: #fff; }
+  .toast.info { color: var(--muted); }
+
+  /* 조이스틱 (반투명 무채색) */
+  .joystick {
+    position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom) + 22px);
+    width: 124px; height: 124px; border-radius: 50%;
+    background: rgba(16,16,18,0.32); border: 1px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    pointer-events: auto; touch-action: none; display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .joy-knob {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.45);
+    pointer-events: none; position: relative; transition: transform .04s linear;
+    display: grid; place-items: center;
+  }
+  .joy-knob::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.85); }
+
+  /* 액션 버튼 (무채색 글래스 2×2) */
+  .actions {
+    position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 20px);
+    display: grid; grid-template-columns: repeat(2, 70px); gap: 8px; pointer-events: none;
+  }
+  .act-btn {
+    pointer-events: auto; position: relative; width: 70px; height: 70px; border-radius: 20px;
+    border: 1px solid var(--line); background: var(--glass);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: var(--txt); font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; touch-action: none; padding: 0;
+    transition: background .12s ease, border-color .2s ease, transform .08s ease, color .2s ease;
+  }
+  .act-btn .act-label { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
+  .act-btn .act-key { font-size: 8.5px; font-weight: 600; letter-spacing: 0.16em; color: var(--dim); }
+  .act-btn:hover { background: rgba(255,255,255,0.10); }
+  .act-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.16); }
+  .act-btn.fire { border-color: rgba(255,255,255,0.55); }
+  .act-btn.boost { border-color: rgba(255,255,255,0.34); }
+  .act-btn.plane { border-color: rgba(255,255,255,0.34); }
+  .act-btn.storm { border-color: rgba(255,255,255,0.55); }
+  .act-btn.storm.cooling { border-color: var(--line-soft); color: var(--dim); }
+  .cd {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: var(--muted);
+    background: rgba(10,10,12,0.48); border-radius: 20px; font-variant-numeric: tabular-nums;
+  }
+  .act-btn.cooling .cd { display: flex; }
+
+  .key-hint {
+    display: none; position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 8px);
+    transform: translateX(-50%); font-size: 10.5px; font-weight: 500;
+    letter-spacing: 0.07em; color: var(--dim); white-space: nowrap;
+  }
+  @media (min-width: 880px) and (min-height: 560px) { .key-hint { display: block; } }
+
+  /* ---------- 시작 오버레이 (모노크롬 미니멀) ---------- */
+  #startOverlay {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; text-align: center;
+    padding: calc(env(safe-area-inset-top) + 38px) 20px calc(env(safe-area-inset-bottom) + 24px);
+    background: linear-gradient(180deg, rgba(8,8,10,0.74) 0%, rgba(8,8,10,0.20) 30%, rgba(8,8,10,0.0) 52%, rgba(8,8,10,0.84) 100%);
+    transition: opacity .5s ease, visibility .5s;
+  }
+  #startOverlay.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .start-top { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.32em; color: rgba(255,255,255,0.72); text-transform: uppercase; }
+  .title {
+    margin: 0; font-weight: 800; font-size: clamp(34px, 7.4vw, 68px); line-height: 1.02;
+    letter-spacing: -0.035em; color: #f5f5f6; text-shadow: 0 6px 40px rgba(0,0,0,0.55);
+  }
+  .title .thin { font-weight: 300; }
+  .title .wide { font-weight: 300; letter-spacing: 0.04em; color: rgba(255,255,255,0.62); font-size: 0.72em; }
+  .title-rule { width: min(320px, 56vw); height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,0)); margin: 4px 0 2px; }
+  .subtitle {
+    margin: 0; font-size: clamp(12px, 2.3vw, 14px); font-weight: 500; letter-spacing: 0.005em;
+    color: rgba(255,255,255,0.78); text-shadow: 0 2px 12px rgba(0,0,0,0.65);
+    max-width: 600px; line-height: 1.7;
+  }
+  .start-card {
+    width: min(500px, 94vw); display: flex; flex-direction: column; align-items: center; gap: 12px;
+    background: rgba(16,16,18,0.5); border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px 18px 16px;
+    backdrop-filter: blur(16px) saturate(1.05); -webkit-backdrop-filter: blur(16px) saturate(1.05);
+    box-shadow: 0 16px 60px rgba(0,0,0,0.4);
+  }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .chip { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); border: 1px solid var(--line-soft); border-radius: 999px; padding: 4px 12px; }
+  .start-how { font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.85; letter-spacing: 0.01em; }
+  .start-how b { color: var(--txt); font-weight: 700; }
+  .start-btn {
+    pointer-events: auto; font-family: inherit; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.9); background: #f4f4f5; color: #101012;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.1em;
+    padding: 12px 40px; border-radius: 999px;
+    transition: transform .1s ease, background .15s ease;
+  }
+  .start-btn:hover { background: #ffffff; }
+  .start-btn:active { transform: scale(0.97); }
+  .start-note { font-size: 11px; font-weight: 500; color: var(--dim); letter-spacing: 0.01em; line-height: 1.55; }
+
+  /* ---------- 엔딩 ---------- */
+  #endingOverlay {
+    position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(8,8,10,0.52);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  }
+  #endingOverlay.show { display: flex; }
+  .end-card {
+    width: min(520px, 94vw); text-align: center;
+    background: rgba(16,16,18,0.72); border: 1px solid rgba(255,255,255,0.34); border-radius: 24px;
+    padding: 28px 22px 22px;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+    animation: pop .45s cubic-bezier(.2, .9, .3, 1.2);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+  .end-top { font-size: 10.5px; font-weight: 600; letter-spacing: 0.32em; color: var(--muted); }
+  .end-title { margin: 10px 0 8px; font-size: clamp(24px, 6vw, 36px); font-weight: 800; letter-spacing: -0.02em; color: #f5f5f6; }
+  .end-sub { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.78); line-height: 1.65; }
+  .end-stats {
+    display: flex; flex-wrap: wrap; justify-content: center; margin: 18px 0 20px;
+    border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 12px 0;
+  }
+  .end-stats > div { flex: 1 1 30%; min-width: 104px; display: flex; flex-direction: column; gap: 4px; padding: 6px 4px; }
+  .end-stats strong { font-size: 19px; font-weight: 700; color: var(--txt); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .end-stats span { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
+
+  /* ---------- 작은 화면 ---------- */
+  @media (max-width: 600px) {
+    .hud-left { width: 178px; padding: 10px 12px 10px; gap: 8px; }
+    .stat-val { font-size: 22px; }
+    .hair { margin: 0 -12px; }
+    #minimap { width: 92px; height: 92px; }
+    .tbtn { height: 26px; padding: 0 10px; font-size: 10.5px; }
+    .joystick { width: 110px; height: 110px; left: 14px; }
+    .joy-knob { width: 46px; height: 46px; }
+    .actions { grid-template-columns: repeat(2, 62px); gap: 7px; right: 12px; }
+    .act-btn { width: 62px; height: 62px; border-radius: 18px; }
+    .act-btn .act-label { font-size: 11px; }
+    .act-btn .act-key { display: none; }
+    .cd { border-radius: 18px; }
+    .toast { bottom: 28%; font-size: 12px; }
+    .alert-banner { top: calc(env(safe-area-inset-top) + 10px); font-size: 11px; }
+    .start-card { gap: 10px; padding: 14px 14px 14px; }
+    .start-how { font-size: 11px; }
+  }
+  @media (max-height: 520px) {
+    .hud-left { gap: 6px; padding: 8px 12px; }
+    .stat-val { font-size: 20px; }
+    .joystick { width: 96px; height: 96px; bottom: 12px; }
+    .joy-knob { width: 40px; height: 40px; }
+    .actions { grid-template-columns: repeat(4, 58px); bottom: 12px; }
+    .act-btn { width: 58px; height: 58px; }
+    .start-how { display: none; }
+  }
+</style>
+<script>
+  // 3D 모듈 로드 실패(CDN 차단 등) 감지용 — main.js보다 먼저 실행
+  window.__daejiErrors = [];
+  window.addEventListener('error', function (e) {
+    try { window.__daejiErrors.push(String(e.message || (e.target && e.target.src) || e.error || e)); } catch (x) {}
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.__daejiErrors.push('rejection: ' + String((e.reason && e.reason.message) || e.reason)); } catch (x) {}
+  });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (!window.__daeji || !window.__daeji.ready) {
+        var t = document.getElementById('loadingText');
+        var l = document.getElementById('loading');
+        if (t) t.textContent = '3D 엔진(Three.js)을 불러오지 못했어요. 네트워크 확인 후 새로고침해 주세요.';
+        if (l) l.classList.add('error');
+        window.__daejiErrors.push('boot timeout: main module not ready in 9s');
+      }
+    }, 9000);
+  });
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+<div id="grade"></div>
+<div id="flash"></div>
+
+<!-- 로딩 -->
+<div id="loading">
+  <div class="loading-box">
+    <div class="loading-bar"></div>
+    <div id="loadingText">대지고 캠퍼스 준비 중</div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="stat-row">
+        <div class="stat-head"><span class="stat-label">폭파율</span><span class="stat-val" id="progressVal">0.0%</span></div>
+        <div class="bar"><div id="progressBar" class="bar-fill"></div></div>
+      </div>
+      <div class="hair"></div>
+      <div class="stat-row sub" id="durPill">
+        <div class="stat-head"><span class="stat-label">내구도</span><span class="stat-val" id="durabilityVal">100</span></div>
+        <div class="bar"><div id="durabilityBar" class="bar-fill"></div></div>
+      </div>
+      <div class="stat-row sub">
+        <div class="stat-head"><span class="stat-label">부스트</span><span class="stat-val" id="speedVal">0 km/h</span></div>
+        <div class="bar"><div id="boostBar" class="bar-fill"></div></div>
+      </div>
+      <div class="hair"></div>
+      <div class="stars-row">
+        <span id="stars" class="stars" aria-label="선도부 단속 등급">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.57 6.1 20.67l1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.57 6.1 20.67l1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.57 6.1 20.67l1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.57 6.1 20.67l1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.57 6.1 20.67l1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
+        </span>
+        <span id="starLabel" class="star-label">선도부 순찰 드론 평온</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="top-btns">
+        <button id="timeBtn" class="tbtn" type="button">낮</button>
+        <button id="soundBtn" class="tbtn" type="button">소리</button>
+        <button id="restartBtn" class="tbtn" type="button">처음</button>
+      </div>
+      <canvas id="minimap" width="132" height="132"></canvas>
+    </div>
+  </div>
+
+  <div id="alertBanner" class="alert-banner"></div>
+  <div id="toast" class="toast"></div>
+
+  <div id="joystick" class="joystick"><div id="joyKnob" class="joy-knob"></div></div>
+
+  <div class="actions">
+    <button id="btnStorm" class="act-btn storm" type="button"><span class="act-label">폭풍</span><span class="act-key">Q</span><span id="stormCd" class="cd"></span></button>
+    <button id="btnPlane" class="act-btn plane" type="button"><span class="act-label">비행기</span><span class="act-key">F</span></button>
+    <button id="btnBoost" class="act-btn boost" type="button"><span class="act-label">부스트</span><span class="act-key">SHIFT</span></button>
+    <button id="btnFire" class="act-btn fire" type="button"><span class="act-label">폭파</span><span class="act-key">SPACE</span></button>
+  </div>
+
+  <div class="key-hint">WASD 이동 · SPACE 폭파 · SHIFT 부스트 · F 비행기 · Q 폭풍</div>
+</div>
+
+<!-- 시작 화면 -->
+<div id="startOverlay">
+  <div class="start-top">
+    <div class="eyebrow">DAEJI HIGH SCHOOL · 2027</div>
+    <h1 class="title"><span class="thin">대지고</span> 팡팡 폭파 <span class="wide">3D</span></h1>
+    <div class="title-rule"></div>
+    <p class="subtitle">A라인 · B라인 5층 본관, 웅비관, 작인관, 급식실, 시험관까지 — 수능 끝난 기념, 캠퍼스를 전부 팡팡 날려버리는 3D 스트레스 해소 아케이드.</p>
+  </div>
+  <div class="start-card">
+    <div class="chip-row"><span class="chip">폭파</span><span class="chip">부스트 돌진</span><span class="chip">종이비행기</span><span class="chip">시험지 폭풍</span></div>
+    <div class="start-how">PC — <b>WASD</b> / 방향키 이동 · <b>Space</b> 폭파 · <b>Shift</b> 부스트 · <b>F</b> 비행기 · <b>Q</b> 폭풍<br>모바일 — 왼쪽 <b>조이스틱</b> · 오른쪽 <b>버튼</b></div>
+    <button id="startBtn" class="start-btn" type="button">팡팡 시작</button>
+    <div class="start-note">건물을 100% 폭파하면 성균관대 지능형소프트웨어학과 27학번 기념 불꽃놀이가 터집니다.</div>
+  </div>
+</div>
+
+<!-- 엔딩 -->
+<div id="endingOverlay">
+  <div class="end-card">
+    <div class="end-top">ALL CLEAR · 100%</div>
+    <h2 class="end-title">대지고 팡팡 폭파 완료</h2>
+    <div class="end-sub">성균관대 지능형소프트웨어학과 27학번 — 수능 해방을 축하합니다.</div>
+    <div class="end-stats">
+      <div><strong id="endTime">0:00</strong><span>클리어 시간</span></div>
+      <div><strong id="endShots">0발</strong><span>폭죽 발사</span></div>
+      <div><strong id="endBuildings">0 / 8</strong><span>붕괴 건물</span></div>
+      <div><strong id="endDrones">0대</strong><span>드론 격파</span></div>
+      <div><strong id="endCombo">x0</strong><span>최고 연속 타격</span></div>
+    </div>
+    <button id="replayBtn" class="start-btn" type="button">다시 플레이</button>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
