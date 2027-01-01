@@ -1087,7 +1087,7 @@ export function createCampus(scene) {
   // =====================================================================
   // 대지고 연못 (앞마당 동쪽, 정문 들어와 오른편)
   // =====================================================================
-  const POND = { x: 25, z: 34, rx: 7.2, rz: 4.6 };
+  const POND = { x: 30, z: 34, rx: 7.2, rz: 4.6 };
   const pond = new THREE.Group();
   pond.name = 'pond';
   pond.position.set(POND.x, 0, POND.z);
@@ -1289,6 +1289,7 @@ export function createCampus(scene) {
     colliders: colliders,
     field: FIELD_POS,
     court: COURT_POS,
+    pond: POND,
     setNight: setNight,
     hitBuilding: hitBuilding,
     update: update,

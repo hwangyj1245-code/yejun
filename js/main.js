@@ -430,7 +430,7 @@ function boot() {
     // 농구장
     g.fillStyle = '#3a7ec4'; g.fillRect(mapX(campus.court.x - 10), mapZ(campus.court.z - 14), 20 * sc, 28 * sc);
     // 연못
-    mmEllipse(g, mapX(25), mapZ(34), 7.2 * sc, 4.6 * sc, '#3aa7dd');
+    mmEllipse(g, mapX(campus.pond.x), mapZ(campus.pond.z), campus.pond.rx * sc, campus.pond.rz * sc, '#3aa7dd');
     // 건물
     for (let i = 0; i < campus.buildings.length; i++) {
       const b = campus.buildings[i];
@@ -1085,14 +1085,15 @@ function boot() {
   }
   window.addEventListener('resize', onResize);
 
-  // 시작 화면 연출: 차를 정문 안쪽에 세워 두고 카메라가 천천히 흔들린다
-  car.reset(2.4, 55, 0.42);
+  // 시작 화면 연출: 차를 정문 오른쪽 앞마당(연못 옆)에 세워 두고 카메라가 천천히 흔들린다
+  car.reset(21.5, 49, -0.25);
   updateTimeBtn();
   updateEnv(0.016);
 
   let frameCount = 0;
   let lastDrawCalls = 0;
   let lastTriangles = 0;
+  let qStage = 0, qT = 0, qF = 0;
   let last = performance.now();
   function frame(nowMs) {
     requestAnimationFrame(frame);
@@ -1106,6 +1107,23 @@ function boot() {
       frameCount++;
       lastDrawCalls = renderer.info.render.calls;
       lastTriangles = renderer.info.render.triangles;
+      // 자동 화질 보정: 프레임이 너무 낮으면 해상도·그림자 단계적으로 낮춤 (고성능 기기에서는 변화 없음)
+      qT += dt; qF++;
+      if (qT > 2.4) {
+        const fps = qF / qT; qT = 0; qF = 0;
+        if (fps < 26 && qStage < 2) {
+          qStage++;
+          if (qStage === 1) {
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * 0.72);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+          } else {
+            renderer.setPixelRatio(0.55);
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+            if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+            sun.shadow.mapSize.set(1024, 1024);
+          }
+        }
+      }
     } catch (err) {
       pushError('frame: ' + String((err && err.stack) || err));
     }
@@ -1137,6 +1155,8 @@ function boot() {
         frames: frameCount,
         drawCalls: lastDrawCalls,
         triangles: lastTriangles,
+        pixelRatio: Math.round(renderer.getPixelRatio() * 100) / 100,
+        qStage: qStage,
         endingVisible: $('endingOverlay') ? $('endingOverlay').classList.contains('show') : false,
         errors: errors.slice(0, 10),
         buildings: bs,
