@@ -1090,6 +1090,9 @@ function boot() {
   updateTimeBtn();
   updateEnv(0.016);
 
+  let frameCount = 0;
+  let lastDrawCalls = 0;
+  let lastTriangles = 0;
   let last = performance.now();
   function frame(nowMs) {
     requestAnimationFrame(frame);
@@ -1099,6 +1102,10 @@ function boot() {
       if (dt > 0.05) dt = 0.05;
       if (dt < 0) dt = 0;
       step(dt);
+      renderer.render(scene, camera);
+      frameCount++;
+      lastDrawCalls = renderer.info.render.calls;
+      lastTriangles = renderer.info.render.triangles;
     } catch (err) {
       pushError('frame: ' + String((err && err.stack) || err));
     }
@@ -1127,6 +1134,9 @@ function boot() {
         camera: { x: Math.round(camera.position.x * 10) / 10, y: Math.round(camera.position.y * 10) / 10, z: Math.round(camera.position.z * 10) / 10 },
         fx: effects.getCounts(),
         timeMode: S.timeMode,
+        frames: frameCount,
+        drawCalls: lastDrawCalls,
+        triangles: lastTriangles,
         endingVisible: $('endingOverlay') ? $('endingOverlay').classList.contains('show') : false,
         errors: errors.slice(0, 10),
         buildings: bs,
