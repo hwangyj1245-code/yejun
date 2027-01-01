@@ -4,10 +4,10 @@
 //   시작 화면 시네마틱 카메라 · 미니맵 · Web Audio 효과음 · 게임 진행
 // =====================================================================
 import * as THREE from 'three';
-import { createCampus } from './city.js?v=6';
-import { Car } from './car.js?v=6';
-import { DroneSquad } from './police.js?v=6';
-import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=6';
+import { createCampus } from './city.js?v=7';
+import { Car } from './car.js?v=7';
+import { DroneSquad } from './police.js?v=7';
+import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=7';
 
 // ---------- 에러 수집 (검증·디버그용) ----------
 const errors = window.__daejiErrors || [];
@@ -801,7 +801,7 @@ function boot() {
   // =====================================================================
   const ATTRACT = {
     look: new THREE.Vector3(-4, 0, 4),
-    dir: new THREE.Vector3(-26, -30, -90).normalize(),
+    dir: new THREE.Vector3(26, 30, 90).normalize(),   // look → camera 방향 (남동쪽 위에서 내려다봄)
     dist: 98.5,
   };
   function attractCamera(t) {
@@ -1287,6 +1287,7 @@ function boot() {
       warp: function (x, z, h) { car.reset(x, z, h === undefined ? car.heading : h); camState.inited = false; },
       setProgressStars: function (n) { S.stars = n; },
       topView: function (on) { forceTopView = !!on; if (!on) camera.up.set(0, 1, 0); },
+      forceStars: function (n) { S.progress = Math.max(S.progress, n >= 5 ? 65 : n >= 4 ? 42 : n >= 3 ? 24 : n >= 2 ? 10 : 1); },
       camAt: function (x, y, z, lx, ly, lz) { forceTopView = false; camera.up.set(0, 1, 0); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); camState.inited = false; },
     };
   }
