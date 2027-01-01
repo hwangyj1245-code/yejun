@@ -1085,8 +1085,8 @@ function boot() {
   }
   window.addEventListener('resize', onResize);
 
-  // 시작 화면 연출: 차를 정문 오른쪽 앞마당(연못·농구장 방향) 열린 자리에 세워 두고 카메라가 천천히 흔들린다
-  car.reset(40, 50, -0.58);
+  // 시작 화면 연출: 차를 앞마당 열린 자리(연못·농구장 사이 광장)에 세워 두고 카메라가 천천히 흔들린다
+  car.reset(46, 38, -0.56);
   updateTimeBtn();
   updateEnv(0.016);
 
@@ -1125,13 +1125,9 @@ function boot() {
               if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
               sun.shadow.mapSize.set(1024, 1024);
             } else {
-              // 최후 단계: 그림자 끄기 (재질 재컴파일 필요)
-              renderer.shadowMap.enabled = false;
-              scene.traverse(function (o) {
-                if (!o.material) return;
-                const mats = Array.isArray(o.material) ? o.material : [o.material];
-                for (let i = 0; i < mats.length; i++) mats[i].needsUpdate = true;
-              });
+              // 최후 단계: 해상도만 더 낮춤 (그림자 설정은 건드리지 않음 — 런타임 그림자 토글은 재질 재컴파일 문제 위험)
+              renderer.setPixelRatio(0.4);
+              renderer.setSize(window.innerWidth, window.innerHeight, false);
             }
           }
           if (fps < 25 && qStage >= 3) { qBusy = 99999; }
