@@ -92,7 +92,7 @@ export class Car {
     add(box(1.78, 0.16, 1.3, bodyMat), 0, 1.07, 1.36, 0.1);            // 보닛
     add(box(1.78, 0.16, 0.9, bodyMat), 0, 1.07, -1.6, -0.06);           // 트렁크
     // 유리 캐빈 — 고폴리(베벨 익스트루전): 비스듬한 앞유리·뒷유리가 있는 그린하우스
-    (function () {
+    (() => {
       const cs = new THREE.Shape();
       cs.moveTo(-1.02, 0); cs.lineTo(0.9, 0); cs.lineTo(0.46, 0.56); cs.lineTo(-0.68, 0.56); cs.closePath();
       const cg = new THREE.ExtrudeGeometry(cs, { depth: 1.36, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.07, bevelSegments: 3, curveSegments: 6 });
