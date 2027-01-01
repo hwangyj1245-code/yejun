@@ -4,10 +4,10 @@
 //   시작 화면 시네마틱 카메라 · 미니맵 · Web Audio 효과음 · 게임 진행
 // =====================================================================
 import * as THREE from 'three';
-import { createCampus } from './city.js?v=3';
-import { Car } from './car.js?v=3';
-import { DroneSquad } from './police.js?v=3';
-import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=3';
+import { createCampus } from './city.js?v=4';
+import { Car } from './car.js?v=4';
+import { DroneSquad } from './police.js?v=4';
+import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=4';
 
 // ---------- 에러 수집 (검증·디버그용) ----------
 const errors = window.__daejiErrors || [];
@@ -83,8 +83,8 @@ function boot() {
   scene.fog = new THREE.Fog(0xc4e2fa, 110, 560);
 
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / Math.max(1, window.innerHeight), 0.3, 1600);
-  camera.position.set(0, 26, 98);
-  camera.lookAt(0, 7.4, 0);
+  camera.position.set(22, 30, 94);
+  camera.lookAt(-4, 1.4, 4);
 
   // ---------- 하늘 돔 (그라데이션 셰이더) ----------
   const skyUniforms = {
@@ -798,9 +798,9 @@ function boot() {
   // 카메라 (시작 화면 시네마틱 ↔ 3인칭 추격 ↔ 엔딩 궤도)
   // =====================================================================
   const ATTRACT = {
-    look: new THREE.Vector3(-6, 6, 2),
-    dir: new THREE.Vector3(32, 20, 94).normalize(),
-    dist: 101.2,
+    look: new THREE.Vector3(-4, 0, 4),
+    dir: new THREE.Vector3(-26, -30, -90).normalize(),
+    dist: 98.5,
   };
   function attractCamera(t) {
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -814,7 +814,7 @@ function boot() {
     if (Math.abs(camera.fov - 55) > 0.01) { camera.fov = 55; camera.updateProjectionMatrix(); }
   }
 
-  const camState = { pos: new THREE.Vector3(0, 26, 98), look: new THREE.Vector3(0, 7.4, 0), fov: 55, inited: false };
+  const camState = { pos: new THREE.Vector3(22, 30, 94), look: new THREE.Vector3(-4, 1.4, 4), fov: 55, inited: false };
   function applyCameraShake() {
     const sh = effects.getShake(S.now);
     camera.position.x += sh.x; camera.position.y += sh.y; camera.position.z += sh.z;
