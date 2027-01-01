@@ -732,9 +732,9 @@ function boot() {
   // 카메라 (시작 화면 시네마틱 ↔ 3인칭 추격 ↔ 엔딩 궤도)
   // =====================================================================
   const ATTRACT = {
-    look: new THREE.Vector3(0, 6, 0),
-    dir: new THREE.Vector3(0, 20, 98).normalize(),
-    dist: 100,
+    look: new THREE.Vector3(-6, 6, 2),
+    dir: new THREE.Vector3(32, 20, 94).normalize(),
+    dist: 101.2,
   };
   function attractCamera(t) {
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
