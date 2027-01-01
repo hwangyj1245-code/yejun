@@ -73,7 +73,7 @@ function boot() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // 부드러운 소프트 섀도
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -134,11 +134,14 @@ function boot() {
   sun.castShadow = true;
   const shSize = isSmallScreen ? 1024 : 2048;
   sun.shadow.mapSize.set(shSize, shSize);
-  sun.shadow.camera.left = -150; sun.shadow.camera.right = 150;
-  sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150;
-  sun.shadow.camera.near = 20; sun.shadow.camera.far = 480;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.04;
+  // 캠퍼스 크기(x ±122, z -100~66)에 맞춘 촘촘한 그림자 프러스텀 + 부드러운 페넘브라
+  sun.shadow.camera.left = -128; sun.shadow.camera.right = 128;
+  sun.shadow.camera.top = 112; sun.shadow.camera.bottom = -112;
+  sun.shadow.camera.near = 30; sun.shadow.camera.far = 430;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.05;
+  sun.shadow.radius = 3.5;
+  sun.shadow.camera.updateProjectionMatrix();
   sun.position.set(80, 130, 70);
   sun.target.position.set(0, 0, -15);
   scene.add(sun);
@@ -151,6 +154,67 @@ function boot() {
   const car = new Car(scene);
   const effects = new Effects(scene, { flashEl: $('flash') });
   const squad = new DroneSquad(scene, effects);
+
+  // ---------- 모션 블러(모바일 친화): 방사형 스피드 스트릭 2D 오버레이 ----------
+  const fxCanvas = $('speedfx');
+  const fxc = fxCanvas ? fxCanvas.getContext('2d') : null;
+  const speedStreaks = [];
+  (function () {
+    for (let i = 0; i < 64; i++) {
+      speedStreaks.push({ a: Math.random() * Math.PI * 2, p: Math.random(), w: 0.8 + Math.random() * 2.2, s: 0.7 + Math.random() * 0.9, al: 0.35 + Math.random() * 0.65 });
+    }
+  })();
+  function sizeSpeedFx() {
+    if (!fxCanvas) return;
+    fxCanvas.width = Math.max(2, Math.round(window.innerWidth * 0.5));
+    fxCanvas.height = Math.max(2, Math.round(window.innerHeight * 0.5));
+  }
+  sizeSpeedFx();
+  let fxDrawn = false;
+  let blurKick = 0;        // 폭발·급충격 시 잠깐 번지는 효과
+  let blurNow = 0;         // 현재 블러 강도 (디버그 상태 노출용)
+  let prevHeading = 0;
+  function drawSpeedFx(intensity, time) {
+    blurNow = intensity;
+    if (!fxc) return;
+    const cw = fxCanvas.width, ch = fxCanvas.height;
+    if (intensity <= 0.03) {
+      if (fxDrawn) { fxc.clearRect(0, 0, cw, ch); fxDrawn = false; }
+      if (fxCanvas.style.opacity !== '0') fxCanvas.style.opacity = '0';
+      return;
+    }
+    fxDrawn = true;
+    fxc.clearRect(0, 0, cw, ch);
+    const cx = cw / 2, cy = ch / 2;
+    const maxR = Math.hypot(cx, cy);
+    // 화면 가장자리로 갈수록 번지는 방사형 그라디언트 (속도 비례)
+    const grd = fxc.createRadialGradient(cx, cy, maxR * 0.40, cx, cy, maxR);
+    grd.addColorStop(0, 'rgba(255,255,255,0)');
+    grd.addColorStop(0.7, 'rgba(236,242,255,' + (0.05 * intensity).toFixed(3) + ')');
+    grd.addColorStop(1, 'rgba(236,242,255,' + (0.26 * intensity).toFixed(3) + ')');
+    fxc.fillStyle = grd; fxc.fillRect(0, 0, cw, ch);
+    // 바깥쪽으로 흐르는 모션 스트릭 (강도가 높을수록 개수·길이·굵기 증가)
+    fxc.lineCap = 'round';
+    const flow = 1.5 + intensity * 2.4;
+    for (let i = 0; i < speedStreaks.length; i++) {
+      const st = speedStreaks[i];
+      if (st.al < 0.55 - intensity * 0.5) continue;
+      const ph = (st.p + time * flow * st.s) % 1;
+      if (ph < 0.08) continue;
+      const r0 = maxR * (0.42 + 0.56 * ph);
+      const len = maxR * (0.05 + 0.11 * st.s) * (0.6 + intensity * 0.9);
+      const ca = Math.cos(st.a), sa = Math.sin(st.a);
+      const alpha = intensity * 0.34 * st.al * Math.sin(Math.min(1, ph * 1.2) * Math.PI);
+      if (alpha <= 0.005) continue;
+      fxc.strokeStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
+      fxc.lineWidth = st.w * (0.5 + intensity * 0.8);
+      fxc.beginPath();
+      fxc.moveTo(cx + ca * r0, cy + sa * r0);
+      fxc.lineTo(cx + ca * (r0 + len), cy + sa * (r0 + len));
+      fxc.stroke();
+    }
+    fxCanvas.style.opacity = '1';
+  }
   const world = { colliders: campus.colliders, bounds: { minX: -134, maxX: 134, minZ: -104, maxZ: 84 } };
 
   // ---------- 게임 상태 ----------
@@ -506,6 +570,7 @@ function boot() {
 
   function collapseBuilding(b) {
     S.collapses++;
+    blurKick = Math.max(blurKick, 0.95);
     const cols = b.colors.concat(campus.interiorColors(b));
     const big = clamp(Math.max(b.w, b.d) / 24, 1.1, 2.1);
     effects.explode(b.x, 2, b.z, {
@@ -529,6 +594,7 @@ function boot() {
   // 공통 폭발: 반경 내 건물에 데미지 + 시각효과 + 드론 격파
   function bigExplode(px, py, pz, o) {
     o = o || {};
+    blurKick = Math.max(blurKick, 0.55);
     const radius = o.radius || 10;
     const dmg = o.dmg || 80;
     const scale = o.scale !== undefined ? o.scale : clamp(radius / 10, 0.55, 1.9);
@@ -772,7 +838,7 @@ function boot() {
     camState.pos.lerp(_v1, 1 - Math.exp(-(car.boosting ? 4.4 : 5.6) * dt));
     _v2.set(car.pos.x + f.x * 5.0, 1.6, car.pos.z + f.z * 5.0);
     camState.look.lerp(_v2, 1 - Math.exp(-7.5 * dt));
-    const targetFov = 56 + spdK * 6 + (car.boosting ? 8 : 0);
+    const targetFov = 55 + spdK * 5 + (car.boosting ? 6 : 0) + Math.min(1, blurKick) * 3;   // 기본 55° → 고속/부스트 시 +8~11° FOV 킥
     camState.fov = lerp(camState.fov, targetFov, 1 - Math.exp(-5 * dt));
     camera.position.copy(camState.pos);
     camera.lookAt(camState.look);
@@ -1005,6 +1071,8 @@ function boot() {
       campus.update(dt, S.now);
       effects.update(dt, S.now);
       updateHUD(); drawMinimap();
+      drawSpeedFx(0, S.now);
+      prevHeading = car.heading;
       return;
     }
     // ---------- 엔딩 ----------
@@ -1016,6 +1084,7 @@ function boot() {
       campus.update(dt, S.now);
       effects.update(dt, S.now);
       updateHUD(); drawMinimap(); updateToast(dt);
+      drawSpeedFx(0, S.now);
       return;
     }
     // ---------- 전복 후 재출발 대기 ----------
@@ -1025,6 +1094,7 @@ function boot() {
       effects.update(dt, S.now);
       if (S.respawnT <= 0) respawnCar();
       updateHUD(); drawMinimap(); updateToast(dt);
+      drawSpeedFx(0, S.now);
       return;
     }
     S.time += dt;
@@ -1067,6 +1137,14 @@ function boot() {
     squad.setStars(S.stars, S.now, car);
 
     chaseCamera(dt);
+    // ---------- 모션 블러 강도: 속도² + 부스트 + 급회전 + 폭발 킥 ----------
+    const spdKn = clamp(Math.abs(car.speed) / 44, 0, 1);
+    const turnRate = Math.abs(car.heading - prevHeading) / Math.max(0.001, dt);
+    prevHeading = car.heading;
+    const turnKn = clamp(turnRate / 2.2, 0, 1) * spdKn;
+    blurKick = Math.max(0, blurKick - dt * 2.6);
+    const blurInt = clamp(spdKn * spdKn * 0.55 + (car.boosting ? 0.5 : 0) + turnKn * 0.3 + Math.min(1, blurKick), 0, 1.15);
+    drawSpeedFx(blurInt, S.now);
     checkEnding();
     updateHUD();
     drawMinimap();
@@ -1165,6 +1243,7 @@ function boot() {
         drawCalls: lastDrawCalls,
         triangles: lastTriangles,
         pixelRatio: Math.round(renderer.getPixelRatio() * 100) / 100,
+        blur: Math.round(blurNow * 100) / 100,
         qStage: qStage,
         endingVisible: $('endingOverlay') ? $('endingOverlay').classList.contains('show') : false,
         errors: errors.slice(0, 10),
