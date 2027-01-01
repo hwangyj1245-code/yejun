@@ -1076,12 +1076,6 @@ export function createCampus(scene) {
   }
   addHoop(COURT_POS.z - COURT_POS.d / 2, -1);
   addHoop(COURT_POS.z + COURT_POS.d / 2, 1);
-  // 중정 표지판
-  const yardSign = makeSignMesh('중정 · 농구장', { w: 6.2, h: 1.3, sub: '점심시간 성지 ★' });
-  yardSign.position.set(21, 2.6, 20); courtGroup.add(yardSign);
-  const yardSignPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.0, 8), hoopPoleMat);
-  yardSignPole.position.set(21, 1.0, 20); courtGroup.add(yardSignPole);
-  colliders.push({ minX: 20.7, maxX: 21.3, minZ: 19.7, maxZ: 20.3, building: null, active: true, tag: 'sign' });
   // 중정 화단 2개 (A/B라인 안쪽 벽면을 따라)
   const planterMat = new THREE.MeshStandardMaterial({ color: 0xa9a498, roughness: 0.92 });
   const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4c6a3e, roughness: 0.92 });
@@ -1183,11 +1177,6 @@ export function createCampus(scene) {
         if (s < 0) clock.rotation.y = Math.PI;
         group.add(clock);
       }
-      const bTex = bannerTexture('★ 수능 끝! 해방 파티 ★', '#7e3631', '#f0e4c8');
-      const bMat = new THREE.MeshBasicMaterial({ map: bTex, side: THREE.DoubleSide });
-      const banner = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 1.9), bMat);
-      banner.position.set(0, 12.5, halfD + 0.34); group.add(banner);
-      const banner2 = banner.clone(); banner2.position.z = -(halfD + 0.34); banner2.rotation.y = Math.PI; group.add(banner2);
       // 적갈색 세로 포인트 바 (창문 사이 2줄 — 실제 정면 사진)
       const barMat = new THREE.MeshStandardMaterial({ color: 0x8e3b2d, roughness: 0.7 });
       for (let s = -1; s <= 1; s += 2) {
@@ -1279,36 +1268,7 @@ export function createCampus(scene) {
       }
     }
 
-    // 벽면 간판
-    if (def.sign) {
-      const sm = makeSignMesh(def.sign.text, { w: def.sign.w, h: def.sign.h, sub: def.sign.sub });
-      sm.position.set(0, def.sign.y, halfD + 0.36);
-      group.add(sm);
-    }
-
-    // 옥상 간판 (A라인 · 5F / B라인 · 5F)
-    if (def.roofSign) {
-      const rs = makeSignMesh(def.roofSign.text, { w: def.roofSign.w, h: def.roofSign.h });
-      rs.position.set(0, def.h + 1.45, halfD - 0.5);
-      group.add(rs);
-      const barMat = new THREE.MeshStandardMaterial({ color: 0x2b2e32, roughness: 0.55 });
-      for (let s = -1; s <= 1; s += 2) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.2, 0.25), barMat);
-        leg.position.set(s * (def.roofSign.w * 0.36), def.h + 0.5, halfD - 0.5); group.add(leg);
-      }
-    }
-
-    // 층별 안내판 (실제 배치도 라벨)
-    if (def.guide) {
-      const gTex = floorGuideTexture(def.guide.title, def.guide.floors);
-      const gMat = new THREE.MeshBasicMaterial({ map: gTex, side: THREE.DoubleSide });
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(def.guide.w, def.guide.h), gMat);
-      board.position.set(def.guide.x, Math.min(def.h - 0.8, 1.6 + def.guide.h / 2), halfD + 0.33);
-      group.add(board);
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(def.guide.w + 0.5, def.guide.h + 0.5, 0.25), new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.65 }));
-      frame.position.set(def.guide.x, board.position.y, halfD + 0.18);
-      group.add(frame);
-    }
+    // (v2.1) 건물 본체·지붕·벽면의 간판·명판·층별 안내판 글씨는 모두 제거 — 정문의 '대지고등학교' 발광 간판만 유지
 
     // 유리 계단실 타워 (부속)
     const extraColliders = [];
@@ -1511,11 +1471,9 @@ export function createCampus(scene) {
     inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true; inst.castShadow = true; inst.receiveShadow = true;
     pond.add(inst);
   })();
-  // 연못 표지석
-  const pondSign = makeSignMesh('대지고 연못', { w: 3.4, h: 0.85 });
-  pondSign.position.set(-3.2, 1.0, 7.0); pondSign.rotation.x = -0.35; pond.add(pondSign);
-  const pondStone = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.7, 0.5), new THREE.MeshStandardMaterial({ color: 0x8a867d, roughness: 0.95 }));
-  pondStone.position.set(-3.2, 0.35, 7.15); pondStone.castShadow = true; pond.add(pondStone);
+  // (v2.1) 연못 표지석 글씨 제거 — 자연석 하나만 놓는다
+  const pondStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7, 1), new THREE.MeshStandardMaterial({ color: 0x8a867d, roughness: 0.95 }));
+  pondStone.position.set(-4.6, 0.35, 6.6); pondStone.scale.set(1.4, 0.62, 0.9); pondStone.rotation.y = 0.5; pondStone.castShadow = true; pond.add(pondStone);
   colliders.push({ minX: POND.x - POND.rx, maxX: POND.x + POND.rx, minZ: POND.z - POND.rz, maxZ: POND.z + POND.rz, building: null, active: true, tag: 'pond' });
 
   // 연못가 대나무 군락

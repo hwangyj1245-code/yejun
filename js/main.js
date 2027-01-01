@@ -4,10 +4,10 @@
 //   시작 화면 시네마틱 카메라 · 미니맵 · Web Audio 효과음 · 게임 진행
 // =====================================================================
 import * as THREE from 'three';
-import { createCampus } from './city.js?v=4';
-import { Car } from './car.js?v=4';
-import { DroneSquad } from './police.js?v=4';
-import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=4';
+import { createCampus } from './city.js?v=5';
+import { Car } from './car.js?v=5';
+import { DroneSquad } from './police.js?v=5';
+import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=5';
 
 // ---------- 에러 수집 (검증·디버그용) ----------
 const errors = window.__daejiErrors || [];
