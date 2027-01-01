@@ -1,6 +1,6 @@
 // =====================================================================
-// police.js — 선도부 순찰 드론 (5성 추적 AI)
-//   · 3D 드론 메시 (몸체·로터 4개·카메라 눈·빨강/파랑 경광등·수색등·"선도부" 명찰)
+// police.js — 교감 · 교장 (5성 추격 AI)
+//   · 3D 드론 메시 (몸체·로터 4개·카메라 눈·빨강/파랑 경광등·수색등·"교감/교장" 명찰)
 //   · 경광등 깜빡임, 차량 추적, 근접 공격 시 내구도 감소
 //   · 부스트로 들이받거나 폭발에 휩쓸리면 격파 → 잠시 후 재출현
 // =====================================================================
@@ -46,7 +46,8 @@ export class DroneSquad {
     this.onKill = null;        // function(drone, reason)
     this.drones = [];
     this.killCount = 0;
-    this.labelTex = makeLabelTexture('선도부');
+    this.labelTex = makeLabelTexture('교감');
+    this.labelTexChief = makeLabelTexture('교장');
     this.glowTex = makeGlowTexture();
     for (let i = 0; i < 6; i++) this.drones.push(this.makeDrone(i));
   }
@@ -96,8 +97,8 @@ export class DroneSquad {
     const blueGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0x3d8bff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     blueGlow.scale.set(1.5, 1.5, 1); blueGlow.position.set(0.42, 0.5, 0); g.add(blueGlow);
 
-    // "선도부" 명찰
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.58), new THREE.MeshBasicMaterial({ map: this.labelTex, transparent: true, side: THREE.DoubleSide }));
+    // "교감" / "교장" 명찰
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.58), new THREE.MeshBasicMaterial({ map: i < 3 ? this.labelTex : this.labelTexChief, transparent: true, side: THREE.DoubleSide }));
     label.position.set(0, -0.82, 0.42); label.rotation.x = 0.3; g.add(label);
 
     // 아래로 쏘는 노란 수색등 콘

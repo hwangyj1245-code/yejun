@@ -83,8 +83,8 @@ function boot() {
   scene.fog = new THREE.Fog(0xc4e2fa, 110, 560);
 
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / Math.max(1, window.innerHeight), 0.3, 1600);
-  camera.position.set(10, 25, 96);
-  camera.lookAt(6, 3, -8);
+  camera.position.set(0, 26, 98);
+  camera.lookAt(0, 7.4, 0);
 
   // ---------- 하늘 돔 (그라데이션 셰이더) ----------
   const skyUniforms = {
@@ -424,13 +424,12 @@ function boot() {
     g.fillStyle = '#28334e'; g.fillRect(mapX(-124), mapZ(-106), 248 * sc, 172 * sc);
     // 도로
     g.fillStyle = '#4a5570'; g.fillRect(mapX(-130), mapZ(72), 260 * sc, 8 * sc);
-    // 운동장
-    mmEllipse(g, mapX(campus.field.x), mapZ(campus.field.z), campus.field.rx * sc, campus.field.rz * sc, '#bf4a3d');
-    mmEllipse(g, mapX(campus.field.x), mapZ(campus.field.z), campus.field.rx * 0.7 * sc, campus.field.rz * 0.7 * sc, '#3a9a55');
-    // 농구장
-    g.fillStyle = '#3a7ec4'; g.fillRect(mapX(campus.court.x - 10), mapZ(campus.court.z - 14), 20 * sc, 28 * sc);
+    // 운동장 (모래)
+    mmEllipse(g, mapX(campus.field.x), mapZ(campus.field.z), campus.field.rx * sc, campus.field.rz * sc, '#c8ab7d');
+    // 중정 농구장 (파란 바닥)
+    g.fillStyle = '#2f6fae'; g.fillRect(mapX(campus.court.x - campus.court.w / 2), mapZ(campus.court.z - campus.court.d / 2), campus.court.w * sc, campus.court.d * sc);
     // 연못
-    mmEllipse(g, mapX(campus.pond.x), mapZ(campus.pond.z), campus.pond.rx * sc, campus.pond.rz * sc, '#3aa7dd');
+    mmEllipse(g, mapX(campus.pond.x), mapZ(campus.pond.z), campus.pond.rx * sc, campus.pond.rz * sc, '#2f7f84');
     // 건물
     for (let i = 0; i < campus.buildings.length; i++) {
       const b = campus.buildings[i];
@@ -676,12 +675,12 @@ function boot() {
     car.vel.set(0, 0); car.speed = 0;
   }
   function respawnCar() {
-    car.reset(0, 54, Math.PI);
+    car.reset(0, 62, Math.PI);
     car.group.visible = true;
     S.durability = 100;
     camState.inited = false;
-    effects.spawnRing(0, 54, 9, 0.6, 0x9fe6ff, 0.8);
-    effects.confettiBurst(0, 2, 54, 40, FESTIVE, 12, { life: 1.8, up: 0.6 });
+    effects.spawnRing(0, 62, 9, 0.6, 0x9fe6ff, 0.8);
+    effects.confettiBurst(0, 2, 62, 40, FESTIVE, 12, { life: 1.8, up: 0.6 });
     toast('정문 앞에서 다시 출발', 'info');
   }
 
@@ -698,15 +697,15 @@ function boot() {
     S.dronesDown++;
     sfx('droneDown');
     if (reason === 'ram') {
-      toast('부스트로 선도부 드론 격파', 'good');
+      toast('부스트로 ' + (d.index >= 4 ? '교장' : '교감') + ' 격파', 'good');
       S.durability = Math.min(100, S.durability + 5);
     } else {
-      toast('선도부 순찰 드론 격파', 'good');
+      toast((d.index >= 4 ? '교장' : '교감') + ' 격파', 'good');
     }
     addCombo(1);
   };
 
-  // ---------- 별점(선도부 단속 등급) ----------
+  // ---------- 별점(교감·교장 단속 등급) ----------
   function computeStars() {
     const p = S.progress;
     let s = 0;
@@ -720,12 +719,12 @@ function boot() {
   }
   function onStarsChanged(prev, next) {
     if (next > prev) {
-      alertBanner('선도부 순찰 드론 ' + next + '성 출동', 'danger');
+      alertBanner((next >= 4 ? '★ 교장 ' : '교감 ') + next + '성 출동!', 'danger');
       sfx('alarm');
     } else if (next === 0 && prev > 0) {
-      alertBanner('선도부 순찰 드론 철수', 'calm');
+      alertBanner('교감 · 교장 철수', 'calm');
     } else if (next < prev) {
-      alertBanner('선도부 순찰 드론 ' + next + '성으로 완화', 'calm');
+      alertBanner((next >= 4 ? '교장 ' : '교감 ') + next + '성으로 완화', 'calm');
     }
   }
 
@@ -733,9 +732,9 @@ function boot() {
   // 카메라 (시작 화면 시네마틱 ↔ 3인칭 추격 ↔ 엔딩 궤도)
   // =====================================================================
   const ATTRACT = {
-    look: new THREE.Vector3(6, 2.6, -8),
-    dir: new THREE.Vector3(4, 22, 104).normalize(),
-    dist: 106.3,
+    look: new THREE.Vector3(0, 6, 0),
+    dir: new THREE.Vector3(0, 20, 98).normalize(),
+    dist: 100,
   };
   function attractCamera(t) {
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -749,7 +748,7 @@ function boot() {
     if (Math.abs(camera.fov - 55) > 0.01) { camera.fov = 55; camera.updateProjectionMatrix(); }
   }
 
-  const camState = { pos: new THREE.Vector3(10, 25, 96), look: new THREE.Vector3(6, 2.6, -8), fov: 55, inited: false };
+  const camState = { pos: new THREE.Vector3(0, 26, 98), look: new THREE.Vector3(0, 7.4, 0), fov: 55, inited: false };
   function applyCameraShake() {
     const sh = effects.getShake(S.now);
     camera.position.x += sh.x; camera.position.y += sh.y; camera.position.z += sh.z;
@@ -976,7 +975,7 @@ function boot() {
       hudCache.stars = S.stars;
       const els = document.querySelectorAll('#stars .star');
       for (let i = 0; i < els.length; i++) { if (i < S.stars) els[i].classList.add('on'); else els[i].classList.remove('on'); }
-      setText('starLabel', S.stars === 0 ? '선도부 순찰 드론 평온' : '선도부 순찰 드론 ' + S.stars + '성 추격 중');
+      setText('starLabel', S.stars === 0 ? '교감 · 교장 평온' : (S.stars >= 4 ? '교장 ' : '교감 ') + S.stars + '성 추격 중');
     }
     const st = S.stormCd > 0 ? Math.ceil(S.stormCd) + 's' : '';
     if (hudCache.storm !== st) {
@@ -1085,8 +1084,8 @@ function boot() {
   }
   window.addEventListener('resize', onResize);
 
-  // 시작 화면 연출: 차를 앞마당 열린 자리(연못·농구장 사이 광장)에 세워 두고 카메라가 천천히 흔들린다
-  car.reset(46, 38, -0.56);
+  // 시작 화면 연출: 차를 운동장 동쪽 광장(연못 북쪽)에 세워 두고 카메라가 천천히 흔들린다
+  car.reset(38, 36, 0.6);
   updateTimeBtn();
   updateEnv(0.016);
 
