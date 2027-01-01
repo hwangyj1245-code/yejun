@@ -1085,20 +1085,21 @@ function boot() {
   }
   window.addEventListener('resize', onResize);
 
-  // 시작 화면 연출: 차를 정문 오른쪽 앞마당(연못 옆)에 세워 두고 카메라가 천천히 흔들린다
-  car.reset(21.5, 49, -0.25);
+  // 시작 화면 연출: 차를 정문 오른쪽 앞마당(연못·농구장 방향) 열린 자리에 세워 두고 카메라가 천천히 흔들린다
+  car.reset(40, 50, -0.58);
   updateTimeBtn();
   updateEnv(0.016);
 
   let frameCount = 0;
   let lastDrawCalls = 0;
   let lastTriangles = 0;
-  let qStage = 0, qT = 0, qF = 0;
+  let qStage = 0, qT = 0, qF = 0, qBusy = 0;
   let last = performance.now();
   function frame(nowMs) {
     requestAnimationFrame(frame);
+    const rawDt = Math.max(0, Math.min(2.5, (nowMs - last) / 1000));
     try {
-      let dt = (nowMs - last) / 1000;
+      let dt = rawDt;
       last = nowMs;
       if (dt > 0.05) dt = 0.05;
       if (dt < 0) dt = 0;
@@ -1107,24 +1108,37 @@ function boot() {
       frameCount++;
       lastDrawCalls = renderer.info.render.calls;
       lastTriangles = renderer.info.render.triangles;
-      // 자동 화질 보정: 프레임이 너무 낮으면 해상도·그림자 단계적으로 낮춤 (고성능 기기에서는 변화 없음)
-      qT += dt; qF++;
-      if (qT > 2.4) {
-        const fps = qF / qT; qT = 0; qF = 0;
-        if (fps < 26 && qStage < 2) {
-          qStage++;
-          if (qStage === 1) {
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * 0.72);
-            renderer.setSize(window.innerWidth, window.innerHeight, false);
-          } else {
-            renderer.setPixelRatio(0.55);
-            renderer.setSize(window.innerWidth, window.innerHeight, false);
-            if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-            sun.shadow.mapSize.set(1024, 1024);
+      // 자동 화질 보정: 실제 경과 시간 기준으로 프레임이 낮으면 단계적으로 화질을 낮춘다 (고성능 기기에서는 그대로)
+      if (qBusy > 0) { qBusy -= rawDt; }
+      else {
+        qT += rawDt; qF++;
+        if (qT >= 2.4) {
+          const fps = qF / qT; qT = 0; qF = 0;
+          if (fps < 25 && qStage < 3) {
+            qStage++;
+            if (qStage === 1) {
+              renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5) * 0.72);
+              renderer.setSize(window.innerWidth, window.innerHeight, false);
+            } else if (qStage === 2) {
+              renderer.setPixelRatio(0.5);
+              renderer.setSize(window.innerWidth, window.innerHeight, false);
+              if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+              sun.shadow.mapSize.set(1024, 1024);
+            } else {
+              // 최후 단계: 그림자 끄기 (재질 재컴파일 필요)
+              renderer.shadowMap.enabled = false;
+              scene.traverse(function (o) {
+                if (!o.material) return;
+                const mats = Array.isArray(o.material) ? o.material : [o.material];
+                for (let i = 0; i < mats.length; i++) mats[i].needsUpdate = true;
+              });
+            }
           }
+          if (fps < 25 && qStage >= 3) { qBusy = 99999; }
         }
       }
     } catch (err) {
+      last = nowMs;
       pushError('frame: ' + String((err && err.stack) || err));
     }
   }
