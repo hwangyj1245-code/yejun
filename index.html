@@ -125,22 +125,37 @@
   .toast.warn { border-color: rgba(255,255,255,0.66); color: #fff; }
   .toast.info { color: var(--muted); }
 
-  /* 조이스틱 (반투명 무채색) */
-  .joystick {
-    position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom) + 22px);
-    width: 124px; height: 124px; border-radius: 50%;
-    background: rgba(16,16,18,0.32); border: 1px solid var(--line);
+  /* 십자가(+) D-pad — 컴팩트 3×3, 반투명 무채색 글래스, 포인터별 멀티터치 */
+  .dpad {
+    position: absolute; left: 14px; bottom: calc(env(safe-area-inset-bottom) + 18px);
+    width: 138px; height: 138px; display: grid;
+    grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 3px;
+    pointer-events: none; touch-action: none;
+  }
+  .dpad-btn {
+    position: relative; width: 44px; height: 44px; padding: 0; margin: 0;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.20);
+    background: rgba(16,16,18,0.24); color: rgba(255,255,255,0.74);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    pointer-events: auto; touch-action: none; display: grid; place-items: center;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
-  }
-  .joy-knob {
-    width: 50px; height: 50px; border-radius: 50%;
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.45);
-    pointer-events: none; position: relative; transition: transform .04s linear;
+    pointer-events: auto; touch-action: none; cursor: pointer;
     display: grid; place-items: center;
+    transition: background .08s ease, border-color .08s ease, transform .06s ease, color .08s ease;
   }
-  .joy-knob::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.85); }
+  .dpad-btn.up { grid-area: 1 / 2; }
+  .dpad-btn.left { grid-area: 2 / 1; }
+  .dpad-btn.right { grid-area: 2 / 3; }
+  .dpad-btn.down { grid-area: 3 / 2; }
+  .dpad-center { grid-area: 2 / 2; width: 44px; height: 44px; display: grid; place-items: center; pointer-events: none; }
+  .dpad-center::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.26); }
+  .dpad-btn .chev {
+    width: 11px; height: 11px; display: block;
+    border-top: 1.6px solid currentColor; border-right: 1.6px solid currentColor;
+    transform: rotate(-45deg); margin-top: 2px;
+  }
+  .dpad-btn.down .chev { transform: rotate(135deg); margin-top: -2px; }
+  .dpad-btn.left .chev { transform: rotate(-135deg); margin-left: 2px; }
+  .dpad-btn.right .chev { transform: rotate(45deg); margin-left: -2px; }
+  .dpad-btn.on { background: rgba(255,255,255,0.20); border-color: rgba(255,255,255,0.58); color: #ffffff; transform: scale(0.96); }
 
   /* 액션 버튼 (무채색 글래스 2×2) */
   .actions {
@@ -258,8 +273,8 @@
     .hair { margin: 0 -12px; }
     #minimap { width: 92px; height: 92px; }
     .tbtn { height: 26px; padding: 0 10px; font-size: 10.5px; }
-    .joystick { width: 110px; height: 110px; left: 14px; }
-    .joy-knob { width: 46px; height: 46px; }
+    .dpad { width: 132px; height: 132px; left: 12px; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 3px; }
+    .dpad-btn, .dpad-center { width: 42px; height: 42px; }
     .actions { grid-template-columns: repeat(2, 62px); gap: 7px; right: 12px; }
     .act-btn { width: 62px; height: 62px; border-radius: 18px; }
     .act-btn .act-label { font-size: 11px; }
@@ -273,8 +288,8 @@
   @media (max-height: 520px) {
     .hud-left { gap: 6px; padding: 8px 12px; }
     .stat-val { font-size: 20px; }
-    .joystick { width: 96px; height: 96px; bottom: 12px; }
-    .joy-knob { width: 40px; height: 40px; }
+    .dpad { width: 120px; height: 120px; bottom: 12px; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); gap: 3px; }
+    .dpad-btn, .dpad-center { width: 38px; height: 38px; border-radius: 10px; }
     .actions { grid-template-columns: repeat(4, 58px); bottom: 12px; }
     .act-btn { width: 58px; height: 58px; }
     .start-how { display: none; }
@@ -367,7 +382,13 @@
   <div id="alertBanner" class="alert-banner"></div>
   <div id="toast" class="toast"></div>
 
-  <div id="joystick" class="joystick"><div id="joyKnob" class="joy-knob"></div></div>
+  <div id="dpad" class="dpad" aria-label="이동 조작 (십자가 패드)">
+    <button class="dpad-btn up" data-dir="up" type="button" aria-label="전진"><span class="chev"></span></button>
+    <button class="dpad-btn left" data-dir="left" type="button" aria-label="좌회전"><span class="chev"></span></button>
+    <div class="dpad-center"></div>
+    <button class="dpad-btn right" data-dir="right" type="button" aria-label="우회전"><span class="chev"></span></button>
+    <button class="dpad-btn down" data-dir="down" type="button" aria-label="후진"><span class="chev"></span></button>
+  </div>
 
   <div class="actions">
     <button id="btnStorm" class="act-btn storm" type="button"><span class="act-label">폭풍</span><span class="act-key">Q</span><span id="stormCd" class="cd"></span></button>
@@ -389,7 +410,7 @@
   </div>
   <div class="start-card">
     <div class="chip-row"><span class="chip">폭파</span><span class="chip">부스트 돌진</span><span class="chip">종이비행기</span><span class="chip">시험지 폭풍</span></div>
-    <div class="start-how">PC — <b>WASD</b> / 방향키 이동 · <b>Space</b> 폭파 · <b>Shift</b> 부스트 · <b>F</b> 비행기 · <b>Q</b> 폭풍<br>모바일 — 왼쪽 <b>조이스틱</b> · 오른쪽 <b>버튼</b></div>
+    <div class="start-how">PC — <b>WASD</b> / 방향키 이동 · <b>Space</b> 폭파 · <b>Shift</b> 부스트 · <b>F</b> 비행기 · <b>Q</b> 폭풍<br>모바일 — 왼쪽 <b>십자가 패드 +</b> · 오른쪽 <b>버튼</b></div>
     <button id="startBtn" class="start-btn" type="button">팡팡 시작</button>
     <div class="start-note">건물을 100% 폭파하면 성균관대 지능형소프트웨어학과 27학번 기념 불꽃놀이가 터집니다.</div>
   </div>
@@ -412,6 +433,6 @@
   </div>
 </div>
 
-<script type="module" src="./js/main.js?v=5"></script>
+<script type="module" src="./js/main.js?v=6"></script>
 </body>
 </html>

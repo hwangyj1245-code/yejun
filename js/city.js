@@ -612,76 +612,52 @@ function makeSignMesh(text, opts) {
 const BUILDING_DEFS = [
   {
     // A라인: ㄷ자 서쪽 날개 (남북으로 길게 뻗은 5층) — 아래 3층 밝은 베이지 벽돌, 위 2층 적갈 브라운 벽돌
-    id: 'aline', name: 'A라인 (5층 본관 서쪽)', plate: 'A라인',
-    x: -38, z: -9, w: 17, d: 62, h: 18.6, hp: 760, floors: 5,
+    id: 'aline', name: 'A라인 (5층 본관 서쪽 날개)', plate: 'A라인',
+    x: -33, z: 1, w: 26, d: 38, h: 18.6, hp: 760, floors: 5,
     theme: {
       lowerWall: '#c3b195', upperWall: '#9b6f5b', upperFloors: 2, brick: true,
       band: '#d8d0bf', frame: '#2b2e30', winTop: '#c3dde4', win: '#5d8598', winBottom: '#31506a',
       base: '#77726a', roof: '#9db29a', parapet: '#b7b4aa', seed: 11,
     },
     colors: ['#c3b195', '#9b6f5b', '#d8d0bf', '#9db29a', '#5d8598', '#8e3b2d', '#77726a'],
-    roofSign: { text: 'A라인 · 5F', w: 13, h: 2.0 },
-    guide: {
-      title: 'A라인 층별 안내', x: 0, w: 8.4, h: 11.3,
-      floors: [
-        { floor: '5층', rooms: '3-1~3-4 / ROOF' },
-        { floor: '4층', rooms: '2-1~2-5' },
-        { floor: '3층', rooms: '2-6~2-10' },
-        { floor: '2층', rooms: '웅비관(다목적강당) / 1-1~1-4 / 1학년 교무실' },
-        { floor: '1층', rooms: '학생식당 / 급식실 / 안중근홀' },
-      ],
-    },
     // 옥상 러스트 레드 철골 프레임 (실제 정면 사진의 포인트!)
-    roofFrame: true,
-    roofBoxes: [{ x: -3, z: -18, w: 5, h: 1.6, d: 3.6 }, { x: 2, z: 8, w: 3.2, h: 1.2, d: 2.8 }],
-    // 유리 계단실 타워: 시계탑 바로 오른쪽(동쪽)에 붙은 스카이블루 커튼월
+    roofFrame: true, roofFrameAxis: 'z',
+    roofBoxes: [{ x: 0, z: -10, w: 5, h: 1.6, d: 3.6 }, { x: 3, z: 9, w: 3.2, h: 1.2, d: 2.8 }],
     glass: null,
   },
   {
     // B라인: ㄷ자 동쪽 날개 (5층)
-    id: 'bline', name: 'B라인 (5층 본관 동쪽)', plate: 'B라인',
-    x: 38, z: -9, w: 17, d: 62, h: 18.6, hp: 760, floors: 5,
+    id: 'bline', name: 'B라인 (5층 본관 북쪽 긴 뒷동)', plate: 'B라인',
+    x: -6, z: -26, w: 80, d: 16, h: 18.6, hp: 760, floors: 5,
     theme: {
       lowerWall: '#c3b195', upperWall: '#9b6f5b', upperFloors: 2, brick: true,
       band: '#d8d0bf', frame: '#2b2e30', winTop: '#c3dde4', win: '#5d8598', winBottom: '#31506a',
       base: '#77726a', roof: '#9db29a', parapet: '#b7b4aa', seed: 12,
     },
     colors: ['#c3b195', '#9b6f5b', '#d8d0bf', '#9db29a', '#5d8598', '#8e3b2d', '#77726a'],
-    roofSign: { text: 'B라인 · 5F', w: 13, h: 2.0 },
-    guide: {
-      title: 'B라인 층별 안내', x: 0, w: 8.4, h: 11.3,
-      floors: [
-        { floor: '5층', rooms: '3-5~3-6 / 3학년 교무실 / Wee클래스 / 기술·가정실' },
-        { floor: '4층', rooms: '3-7~3-10 / 2학년 교무실 / 컴퓨터실 / 음악실' },
-        { floor: '3층', rooms: '1-9~1-10 / 과학실 / 성룡재' },
-        { floor: '2층', rooms: '본교무실 / 1-5~1-8' },
-        { floor: '1층', rooms: '교장실 / 행정실 / 작인관(도서관) / 시청각실' },
-      ],
-    },
-    roofFrame: true,
-    roofBoxes: [{ x: 3, z: -16, w: 5, h: 1.6, d: 3.6 }, { x: -2, z: 10, w: 3.2, h: 1.2, d: 2.8 }],
-    // B라인 동쪽 끝 남단의 스카이블루 유리 타워 (세계 좌표 x 46.5~51.5, z 12~22)
-    glass: [{ x: 11, z: 26, w: 5, d: 10, h: 23.5 }],
+    roofFrame: true, roofFrameAxis: 'x',
+    roofBoxes: [{ x: -24, z: 0, w: 5, h: 1.6, d: 3.6 }, { x: 6, z: 0, w: 5, h: 1.6, d: 3.6 }, { x: 30, z: 0, w: 3.4, h: 1.2, d: 2.8 }],
+    // B라인 동쪽 끝 남단의 스카이블루 유리 타워 (세계 좌표 x 28~34, z -18~-12.5)
+    glass: [{ x: 37, z: 10.75, w: 6, d: 5.5, h: 23.5 }],
   },
   {
     // 웅비관: ㄷ자 북쪽 연결동 (A라인~B라인을 잇는 밝은 그레이 콘크리트 강당) — 작은 정사각 창 + 상단 청록 유리띠 + 은회색 아치 지붕
     id: 'agency', name: '웅비관(다목적강당)', plate: '웅비관',
-    x: 0, z: -32, w: 59, d: 16, h: 13.8, hp: 420, floors: 4,
+    x: 16.5, z: 11, w: 35, d: 18, h: 13.8, hp: 420, floors: 4,
     theme: {
       wall: '#c9c6bd', brick: false, band: '#dbd8cf', frame: '#3a3d40',
       winTop: '#cfd9dc', win: '#728591', winBottom: '#4a5a66', winScale: 0.58,
       base: '#a5a29a', roof: '#a7a8a4', parapet: '#bcbab2', seed: 22,
     },
     colors: ['#c9c6bd', '#dbd8cf', '#a7a8a4', '#728591', '#4a5a66', '#a5a29a'],
-    archRoof: true, archRise: 3.4,
+    archRoof: true, archRise: 3.6,
     // 상단 긴 청록 유리띠 창 (남쪽 정면)
-    ribbon: { w: 36, h: 1.5, y: 12.1 },
-    sign: { text: '웅비관 · 다목적강당', sub: '체육시간의 그곳 ★', w: 15, h: 2.3, y: 9.4 },
+    ribbon: { w: 27, h: 1.5, y: 12.1 },
   },
   {
     // 중앙 시계탑 연결동 (엘리베이터·출입구) — 베이지 벽돌 + 작은 적갈 세로 포인트 바
     id: 'clock-tower', name: '중앙 시계탑 (엘리베이터 연결동)', plate: '시계탑',
-    x: 0, z: -18, w: 16, d: 12, h: 27, hp: 380, floors: 7,
+    x: -14, z: 12, w: 12, d: 16, h: 27, hp: 380, floors: 7,
     theme: {
       wall: '#c6b394', brick: true, band: '#dcd4c2', frame: '#2b2e30',
       winTop: '#c3dde4', win: '#5d8598', winBottom: '#31506a',
@@ -689,39 +665,39 @@ const BUILDING_DEFS = [
     },
     colors: ['#c6b394', '#dcd4c2', '#8e3b2d', '#5d8598', '#c3dde4', '#9a9a96'],
     tower: true, entrance: true,
-    // 시계탑 동쪽에 붙은 스카이블루 유리 계단실 타워 (세계 좌표 x 8~15, z -24~-14.5)
-    glass: [{ x: 11.5, z: -1.25, w: 7, d: 9.5, h: 24.5 }],
+    // 시계탑 동쪽에 붙은 스카이블루 유리 계단실 타워 (세계 좌표 x -8~-1, z 4~15)
+    glass: [{ x: 9.5, z: -2.5, w: 7, d: 11, h: 24.5 }],
   },
   {
     // 학생식당·급식실·안중근홀 (A라인 서쪽에 붙은 2층 별관)
     id: 'cafeteria', name: '학생식당·급식실·안중근홀', plate: '급식실',
-    x: -57, z: 10, w: 21, d: 32, h: 9.2, hp: 300, floors: 2,
+    x: -56, z: 4, w: 20, d: 32, h: 9.2, hp: 300, floors: 2,
     theme: {
       wall: '#c4b398', brick: true, band: '#d9d1c0', frame: '#2b2e30',
       winTop: '#c3dde4', win: '#5d8598', winBottom: '#31506a',
       base: '#77726a', roof: '#9db29a', parapet: '#b7b4aa', seed: 51,
     },
     colors: ['#c4b398', '#d9d1c0', '#9db29a', '#5d8598', '#c3dde4', '#77726a'],
-    roofBoxes: [{ x: -6, z: -4, w: 4.4, h: 1.4, d: 3 }, { x: 5, z: 5, w: 4.4, h: 1.4, d: 3 }, { x: 1, z: -9, w: 3.2, h: 1.1, d: 2.4 }],
-    entrance: true, sign: { text: '학생식당 · 급식실 · 안중근홀', sub: '오늘 메뉴는 ★', w: 18, h: 2.0, y: 7.0 },
+    roofBoxes: [{ x: -5, z: -8, w: 4.4, h: 1.4, d: 3 }, { x: 4, z: 5, w: 4.4, h: 1.4, d: 3 }, { x: 2, z: -1, w: 3.2, h: 1.1, d: 2.4 }],
+    entrance: true,
   },
   {
     // 작인관(도서관)·시청각실 (B라인 동쪽에 붙은 2층 별관)
     id: 'library', name: '작인관(도서관)·시청각실', plate: '작인관',
-    x: 56.5, z: -12, w: 20, d: 36, h: 9.6, hp: 320, floors: 2,
+    x: 44, z: 12, w: 20, d: 16, h: 9.6, hp: 320, floors: 2,
     theme: {
       wall: '#bfb29c', brick: false, band: '#d6cdbb', frame: '#2f3236',
       winTop: '#c9dfe2', win: '#6a8c9c', winBottom: '#3c5a6c',
       base: '#7d7870', roof: '#9db29a', parapet: '#b7b4aa', seed: 31,
     },
     colors: ['#bfb29c', '#d6cdbb', '#9db29a', '#6a8c9c', '#c9dfe2', '#7d7870'],
-    roofBoxes: [{ x: 0, z: -10, w: 4, h: 1.3, d: 3 }],
-    entrance: true, sign: { text: '작인관(도서관) · 시청각실', sub: '조용히 하자 ★', w: 17, h: 2.0, y: 7.3 },
+    roofBoxes: [{ x: 0, z: 0, w: 4, h: 1.3, d: 3 }],
+    entrance: true,
   },
   {
     // 뒤쪽: 기말·수능 시험관
     id: 'exam', name: '기말·수능 시험관', plate: '시험관',
-    x: 14, z: -68, w: 42, d: 24, h: 18.5, hp: 500, floors: 5,
+    x: 8, z: -61, w: 44, d: 26, h: 18.5, hp: 500, floors: 5,
     theme: {
       lowerWall: '#b8a48f', upperWall: '#93705f', upperFloors: 2, brick: true,
       band: '#d3cabb', frame: '#2b2e30', winTop: '#c3dde4', win: '#5d8598', winBottom: '#31506a',
@@ -729,12 +705,12 @@ const BUILDING_DEFS = [
     },
     colors: ['#b8a48f', '#93705f', '#d3cabb', '#9db29a', '#5d8598', '#77726a'],
     roofBoxes: [{ x: -10, z: 0, w: 5, h: 1.6, d: 3.6 }, { x: 8, z: -4, w: 4, h: 1.3, d: 3 }],
-    entrance: true, sign: { text: '기말 · 수능 시험관', sub: '안녕, 수능 ★', w: 16, h: 2.4, y: 15.8 },
+    entrance: true,
   },
   {
     // 서북쪽: 대지 체육관 (그레이 콘크리트 + 은회색 아치 지붕)
     id: 'gym', name: '대지 체육관', plate: '체육관',
-    x: -56, z: -68, w: 38, d: 24, h: 12.5, hp: 440, floors: 3,
+    x: -59, z: -54, w: 38, d: 24, h: 12.5, hp: 440, floors: 3,
     theme: {
       wall: '#c6c6c2', brick: false, band: '#d8d7d2', frame: '#3a3d40',
       winTop: '#c9dfe2', win: '#6a8c9c', winBottom: '#3c5a6c',
@@ -742,14 +718,18 @@ const BUILDING_DEFS = [
     },
     colors: ['#c6c6c2', '#d8d7d2', '#a7a8a4', '#6a8c9c', '#c9dfe2', '#9c9b95'],
     archRoof: true, archRise: 4.6,
-    entrance: true, sign: { text: '대지 체육관', sub: '몸으로 놀자 ★', w: 12, h: 2.2, y: 9.2 },
+    entrance: true,
   },
 ];
 
 // 운동장(모래) / 중정 농구장 / 연못 배치 좌표
-const FIELD_POS = { x: 0, z: 46, rx: 27, rz: 13.5 };
-const COURT_POS = { x: 0, z: 5.5, w: 16, d: 26 };
-const POND_POS = { x: 42, z: 48, rx: 8.5, rz: 6.0 };
+// 위성 평면도(용인 수지 대지고) 기준:
+//   · 남쪽 정문 → 모래 운동장 → 스탠드/캐노피 → 정면 외관(브릭 5층 + 시계탑/유리 계단실 + 그레이 웅비관)
+//   · ㄷ자 본관의 열린 입구는 동쪽(오른쪽) — 파란 농구장은 ㄷ자 안쪽 중정에 가려져 있다
+//   · 주차장은 운동장 오른쪽(동쪽), 연못은 운동장 왼쪽(서쪽) 앞마당
+const FIELD_POS = { x: 0, z: 47, rx: 27, rz: 13.5 };
+const COURT_POS = { x: 7, z: -7, w: 26, d: 14 };
+const POND_POS = { x: -54, z: 46, rx: 8.5, rz: 6.0 };
 
 // =====================================================================
 export function createCampus(scene) {
@@ -797,10 +777,10 @@ export function createCampus(scene) {
     m.rotation.x = -Math.PI / 2; if (ry) m.rotation.z = ry;
     m.position.set(cx, 0.016, cz); m.receiveShadow = true; root.add(m);
   }
-  addPaving(0, 62.8, 48, 6.4, 0);        // 정문 안쪽 apron (z 59.6~66)
-  addPaving(-30.6, 45, 5.4, 32, 0);      // 운동장 서쪽 산책로
-  addPaving(30.6, 45, 5.4, 32, 0);       // 운동장 동쪽 산책로
-  addPaving(0, 30.4, 22, 4.6, 0);        // 중정 정문 진입 광장 (캐노피 사이)
+  addPaving(0, 63.1, 48, 5.6, 0);        // 정문 안쪽 apron (z 60.3~66)
+  addPaving(-9.5, 26.8, 25, 13.4, 0);    // 정면 중앙 현관 앞 광장 (캐노피 사이)
+  addPaving(30.5, 45.5, 5.2, 33, 0);     // 운동장 동쪽 산책로 (정문 → 동쪽 광장)
+  addPaving(49, 8, 30, 44, 0);           // 동쪽 광장 (ㄷ자 열린 입구 앞)
 
   // ---------- 정문 앞 도로 경계 (동백죽전대로) ----------
   const roadTex = asphaltTexture(); roadTex.repeat.set(40, 1.2);
@@ -1031,8 +1011,8 @@ export function createCampus(scene) {
     }
     colliders.push({ minX: x0, maxX: x1, minZ: zc - depth / 2, maxZ: zc + depth / 2, building: null, active: true, tag: 'stand' });
   }
-  addCanopy(-31, -11, 27.2, 4.2);
-  addCanopy(11, 31, 27.2, 4.2);
+  addCanopy(-46, -22, 27.0, 4.2);     // A라인 앞 스탠드
+  addCanopy(3, 34, 27.0, 4.2);        // 웅비관 앞 스탠드 (가운데 -22~3은 중앙 현관 광장)
 
   // =====================================================================
   // ㄷ자 안쪽 중정 — 파란 우레탄 농구장 + 골대 2개
@@ -1041,12 +1021,14 @@ export function createCampus(scene) {
   courtGroup.name = 'courtyard';
   root.add(courtGroup);
   // 중정 바닥 포장 (따뜻한 화강암 톤)
-  const yardTex = concreteTexture('#cdc5b4', 'rgba(0,0,0,0.10)', 21); yardTex.repeat.set(12, 10);
-  const yardGrain = grainTexture(35, 56); yardGrain.repeat.set(12, 10);
-  const yard = new THREE.Mesh(new THREE.PlaneGeometry(59, 46), new THREE.MeshStandardMaterial({ map: yardTex, roughness: 0.92, roughnessMap: yardGrain, bumpMap: yardGrain, bumpScale: 0.25 }));
-  yard.rotation.x = -Math.PI / 2; yard.position.set(0, 0.02, -1); yard.receiveShadow = true; courtGroup.add(yard);
-  // 파란 농구장 코트
-  const court = new THREE.Mesh(new THREE.PlaneGeometry(COURT_POS.w, COURT_POS.d), new THREE.MeshStandardMaterial({ map: courtTexture(), roughness: 0.72, roughnessMap: yardGrain, bumpMap: yardGrain, bumpScale: 0.22, metalness: 0.02 }));
+  // ㄷ자 안쪽 중정: x -20~34, z -18~4 (서쪽 A라인, 북쪽 B라인, 남쪽 시계탑·유리타워·웅비관, 동쪽 열린 입구)
+  const yardTex = concreteTexture('#cdc5b4', 'rgba(0,0,0,0.10)', 21); yardTex.repeat.set(12, 6);
+  const yardGrain = grainTexture(35, 56); yardGrain.repeat.set(12, 6);
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(54, 22), new THREE.MeshStandardMaterial({ map: yardTex, roughness: 0.92, roughnessMap: yardGrain, bumpMap: yardGrain, bumpScale: 0.25 }));
+  yard.rotation.x = -Math.PI / 2; yard.position.set(7, 0.02, -7); yard.receiveShadow = true; courtGroup.add(yard);
+  // 파란 농구장 코트 (동서로 긴 26m × 14m, 텍스처를 90° 회전해 골대가 동/서 끝에 오게)
+  const cTex = courtTexture(); cTex.center.set(0.5, 0.5); cTex.rotation = Math.PI / 2;
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(COURT_POS.w, COURT_POS.d), new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.72, roughnessMap: yardGrain, bumpMap: yardGrain, bumpScale: 0.22, metalness: 0.02 }));
   court.rotation.x = -Math.PI / 2; court.position.set(COURT_POS.x, 0.035, COURT_POS.z); court.receiveShadow = true; courtGroup.add(court);
   // 코트 바깥 우레탄 여유 바닥 (얇은 짙은 블루 테두리)
   const courtEdgeMat = new THREE.MeshStandardMaterial({ color: 0x2c5f96, roughness: 0.8 });
@@ -1056,13 +1038,13 @@ export function createCampus(scene) {
     e.position.set(COURT_POS.x + (i === 1 ? 1 : i === 3 ? -1 : 0) * (COURT_POS.w / 2 + 0.225), 0.03, COURT_POS.z + (i === 0 ? -1 : i === 2 ? 1 : 0) * (COURT_POS.d / 2 + 0.225));
     courtGroup.add(e);
   }
-  // 농구 골대 2개 (남/북)
+  // 농구 골대 2개 (동/서 끝 — 로컬 z축을 월드 x축으로 회전)
   const hoopPoleMat = new THREE.MeshStandardMaterial({ color: 0x3a4148, roughness: 0.55, metalness: 0.4 });
   const boardMat = new THREE.MeshStandardMaterial({ color: 0xe9e7e0, roughness: 0.45 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xc25a35, roughness: 0.45, metalness: 0.3 });
-  function addHoop(hz, dir) {
-    const g = new THREE.Group(); g.position.set(COURT_POS.x, 0, hz);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 1.2), hoopPoleMat); base.position.set(0, 0.12, dir * 1.5); g.add(base);
+  function addHoop(hx, dir) {
+    const g = new THREE.Group(); g.position.set(hx, 0, COURT_POS.z); g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.25, 1.2), hoopPoleMat); base.position.set(0, 0.12, dir * 1.5); base.castShadow = true; g.add(base);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 3.5, 20), hoopPoleMat);
     pole.position.set(0, 1.75, dir * 1.5); pole.castShadow = true; g.add(pole);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 1.3), hoopPoleMat);
@@ -1072,27 +1054,33 @@ export function createCampus(scene) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 12, 32), rimMat);
     rim.rotation.x = Math.PI / 2; rim.position.set(0, 2.95, -dir * 0.15); g.add(rim);
     courtGroup.add(g);
-    colliders.push({ minX: COURT_POS.x - 0.7, maxX: COURT_POS.x + 0.7, minZ: hz + dir * 1.5 - 0.7, maxZ: hz + dir * 1.5 + 0.7, building: null, active: true, tag: 'hoop' });
+    const px = hx + dir * 1.5;
+    colliders.push({ minX: px - 0.7, maxX: px + 0.7, minZ: COURT_POS.z - 0.7, maxZ: COURT_POS.z + 0.7, building: null, active: true, tag: 'hoop' });
   }
-  addHoop(COURT_POS.z - COURT_POS.d / 2, -1);
-  addHoop(COURT_POS.z + COURT_POS.d / 2, 1);
-  // 중정 화단 2개 (A/B라인 안쪽 벽면을 따라)
+  addHoop(COURT_POS.x - COURT_POS.w / 2, -1);
+  addHoop(COURT_POS.x + COURT_POS.w / 2, 1);
+  // 중정 화단 2개: 서쪽 A라인 벽면(x=-20)과 북쪽 B라인 벽면(z=-18)을 따라
   const planterMat = new THREE.MeshStandardMaterial({ color: 0xa9a498, roughness: 0.92 });
   const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4c6a3e, roughness: 0.92 });
   (function () {
     const shrubs = [];
-    for (let s = -1; s <= 1; s += 2) {
-      const px = s * 27.0;
-      const pl = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 13), planterMat);
-      pl.position.set(px, 0.36, 8); pl.castShadow = true; pl.receiveShadow = true; courtGroup.add(pl);
-      for (let k = -2; k <= 2; k++) shrubs.push([px, 0.95, 8 + k * 2.4]);
-      colliders.push({ minX: px - 1.0, maxX: px + 1.0, minZ: 8 - 6.5, maxZ: 8 + 6.5, building: null, active: true, tag: 'planter' });
-    }
+    // 서쪽 벽면 화단 (x -19.9~-17.9, z -13.5~-0.5)
+    const plW = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 13), planterMat);
+    plW.position.set(-18.9, 0.36, -7); plW.castShadow = true; plW.receiveShadow = true; courtGroup.add(plW);
+    for (let k = -2; k <= 2; k++) shrubs.push([-18.9, 0.95, -7 + k * 2.5, 0]);
+    colliders.push({ minX: -19.9, maxX: -17.9, minZ: -13.5, maxZ: -0.5, building: null, active: true, tag: 'planter' });
+    // 북쪽 벽면 화단 (x -15.5~-2.5, z -17.9~-15.9)
+    const plN = new THREE.Mesh(new THREE.BoxGeometry(13, 0.72, 2.0), planterMat);
+    plN.position.set(-9, 0.36, -16.9); plN.castShadow = true; plN.receiveShadow = true; courtGroup.add(plN);
+    for (let k = -2; k <= 2; k++) shrubs.push([-9 + k * 2.5, 0.95, -16.9, 1]);
+    colliders.push({ minX: -15.5, maxX: -2.5, minZ: -17.9, maxZ: -15.9, building: null, active: true, tag: 'planter' });
     // 화단 관목 10그루 → 인스턴싱(1 드로우콜), 고폴리 구체
     const inst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.62, 2), shrubMat, shrubs.length);
     const dm = new THREE.Object3D();
     for (let i = 0; i < shrubs.length; i++) {
-      dm.position.set(shrubs[i][0], shrubs[i][1], shrubs[i][2]); dm.scale.set(1.0, 0.8, 1.3); dm.rotation.set(0, i * 0.7, 0); dm.updateMatrix();
+      const row = shrubs[i][3];
+      dm.position.set(shrubs[i][0], shrubs[i][1], shrubs[i][2]);
+      dm.scale.set(row ? 1.3 : 1.0, 0.8, row ? 1.0 : 1.3); dm.rotation.set(0, i * 0.7, 0); dm.updateMatrix();
       inst.setMatrixAt(i, dm.matrix);
     }
     inst.instanceMatrix.needsUpdate = true; inst.castShadow = true; courtGroup.add(inst);
@@ -1248,23 +1236,41 @@ export function createCampus(scene) {
     if (def.roofFrame) {
       const steel = new THREE.MeshStandardMaterial({ color: 0x8e3b2d, roughness: 0.62, metalness: 0.25 });
       const t = 0.34, topY = boxH + 2.5;
-      for (let s = -1; s <= 1; s += 2) {
-        const lx = s * (def.w / 2 - 1.3);
-        // 기둥 4개
-        for (let k = 0; k < 4; k++) {
-          const pz = -halfD + 5 + k * ((def.d - 10) / 3);
-          const post = new THREE.Mesh(new THREE.BoxGeometry(t, 2.5, t), steel);
-          post.position.set(lx, boxH + 1.25, pz); post.castShadow = true; group.add(post);
+      const ax = def.roofFrameAxis || 'z';
+      if (ax === 'z') {
+        // 남북으로 긴 날개: 좌우 가장자리(±x)를 따라 기둥·긴 보, 동서 연결 보
+        for (let s = -1; s <= 1; s += 2) {
+          const lx = s * (def.w / 2 - 1.3);
+          for (let k = 0; k < 4; k++) {
+            const pz = -halfD + 5 + k * ((def.d - 10) / 3);
+            const post = new THREE.Mesh(new THREE.BoxGeometry(t, 2.5, t), steel);
+            post.position.set(lx, boxH + 1.25, pz); post.castShadow = true; group.add(post);
+          }
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(t, t, def.d - 8), steel);
+          beam.position.set(lx, topY, 0); beam.castShadow = true; group.add(beam);
         }
-        // 긴 보
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(t, t, def.d - 8), steel);
-        beam.position.set(lx, topY, 0); beam.castShadow = true; group.add(beam);
-      }
-      // 가로 연결 보 3개
-      for (let k = 0; k < 3; k++) {
-        const pz = -halfD + 8 + k * ((def.d - 16) / 2);
-        const cb = new THREE.Mesh(new THREE.BoxGeometry(def.w - 2.2, t, t), steel);
-        cb.position.set(0, topY, pz); cb.castShadow = true; group.add(cb);
+        for (let k = 0; k < 3; k++) {
+          const pz = -halfD + 8 + k * ((def.d - 16) / 2);
+          const cb = new THREE.Mesh(new THREE.BoxGeometry(def.w - 2.2, t, t), steel);
+          cb.position.set(0, topY, pz); cb.castShadow = true; group.add(cb);
+        }
+      } else {
+        // 동서로 긴 날개(북쪽 뒷동): 앞뒤 가장자리(±z)를 따라 기둥·긴 보, 남북 연결 보
+        for (let s = -1; s <= 1; s += 2) {
+          const lz = s * (halfD - 1.3);
+          for (let k = 0; k < 6; k++) {
+            const px = -def.w / 2 + 6 + k * ((def.w - 12) / 5);
+            const post = new THREE.Mesh(new THREE.BoxGeometry(t, 2.5, t), steel);
+            post.position.set(px, boxH + 1.25, lz); post.castShadow = true; group.add(post);
+          }
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(def.w - 10, t, t), steel);
+          beam.position.set(0, topY, lz); beam.castShadow = true; group.add(beam);
+        }
+        for (let k = 0; k < 5; k++) {
+          const px = -def.w / 2 + 10 + k * ((def.w - 20) / 4);
+          const cb = new THREE.Mesh(new THREE.BoxGeometry(t, t, def.d - 2.2), steel);
+          cb.position.set(px, topY, 0); cb.castShadow = true; group.add(cb);
+        }
       }
     }
 
@@ -1328,13 +1334,10 @@ export function createCampus(scene) {
     addTree(x, 83.2, 0.86, treeSeed++);
   }
   const campusTrees = [
-    [-34, 63], [34, 63], [-36, 56], [36, 58],
-    [-73, 34], [-81, 46], [-88, 58], [-74, 24],
-    [72, 30], [75, 40], [82, 56], [70, 60],
-    [-74, 0], [-76, -22], [-78, -42], [-90, 8], [-94, -30],
-    [72, -14], [74, -34], [78, -50], [90, -8], [96, -36],
-    [-30, -46], [-18, -46], [8, -46], [26, -47],
-    [-98, 30], [98, 24], [-110, -8], [110, -10],
+    [-34, 63], [34, 63], [-72, 34], [-72, 54], [-84, 24], [-72, 60],
+    [72, 8], [72, -12], [72, -30], [78, -46], [76, 24], [74, 36], [78, 52],
+    [-74, -4], [-74, 16], [-30, -42], [-10, -41], [14, -41], [34, -41], [-24, -55],
+    [42, -42], [56, -22], [60, 25], [-92, -8], [96, 6], [-96, 26], [96, 26],
   ];
   for (let i = 0; i < campusTrees.length; i++) addTree(campusTrees[i][0], campusTrees[i][1], 0.88 + (i % 3) * 0.07, treeSeed++);
   // 가로수 일괄 GPU 인스턴싱: 줄기 1 + 고폴리 수관 A(디테일 2) 1 + 수관 B 2 = 드로우콜 4
@@ -1370,7 +1373,7 @@ export function createCampus(scene) {
   const flagPoleMat = new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.3, metalness: 0.7 });
   const flagMat = new THREE.MeshBasicMaterial({ map: flagTexture(), side: THREE.DoubleSide });
   for (let i = 0; i < 3; i++) {
-    const fx = -25 + i * 3.4, fz = -18.5;
+    const fx = -17 + i * 3.4, fz = 22.6;   // 정면 중앙 시계탑 앞 국기봉 3개
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 11.5, 8), flagPoleMat);
     pole.position.set(fx, 5.75, fz); pole.castShadow = true; root.add(pole);
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.72), flagMat);
@@ -1389,11 +1392,12 @@ export function createCampus(scene) {
   }
   const roadLampX = [-120, -84, -40, -22, 22, 40, 84, 120];
   for (let i = 0; i < roadLampX.length; i++) addLamp(roadLampX[i], 71.4, 0);
-  addLamp(-36, 58, Math.PI / 2); addLamp(36, 58, -Math.PI / 2);
-  addLamp(-36, 36, Math.PI / 2); addLamp(36, 36, -Math.PI / 2);
-  addLamp(22, 30.5, -Math.PI / 2); addLamp(-20, 30.5, Math.PI / 2);
-  addLamp(-44, 30, Math.PI); addLamp(56, 30, Math.PI);
-  addLamp(88, 34, Math.PI); addLamp(-88, 36, 0);
+  addLamp(-34, 58, Math.PI / 2); addLamp(33.6, 58, -Math.PI / 2);
+  addLamp(-34, 33, Math.PI / 2); addLamp(33.6, 33, -Math.PI / 2);
+  addLamp(-21.5, 30.8, Math.PI / 2); addLamp(2.5, 30.8, -Math.PI / 2);
+  addLamp(-50, 30.2, Math.PI); addLamp(40, 30.2, Math.PI);
+  addLamp(64.5, 4, Math.PI); addLamp(64.5, 22, Math.PI);
+  addLamp(-72, 30, 0);
   (function buildLamps() {
     const n = lampList.length;
     const poleI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.2, 7.6, 14), lampPoleMat, n);
@@ -1422,10 +1426,11 @@ export function createCampus(scene) {
   }
   addNightLight(-17, 8, 69, 0xffdf9a, 240, 46, 1.8);
   addNightLight(17, 8, 69, 0xffdf9a, 240, 46, 1.8);
-  addNightLight(0, 11, 46, 0xfff1c9, 480, 95, 1.7);
-  addNightLight(0, 9, 6, 0xffe4ae, 280, 56, 1.8);
-  addNightLight(42, 8, 48, 0xffe9c0, 170, 40, 1.8);
+  addNightLight(0, 11, 47, 0xfff1c9, 480, 95, 1.7);
+  addNightLight(7, 9, -7, 0xffe4ae, 280, 54, 1.8);
+  addNightLight(-54, 8, 46, 0xffe9c0, 170, 40, 1.8);
   addNightLight(0, 9, 61, 0xffe4ae, 180, 40, 1.8);
+  addNightLight(48, 9, 10, 0xffe4ae, 220, 46, 1.8);
 
   // =====================================================================
   // 대지고 연못 (앞마당 동쪽 — 돌 테두리 · 딥틸 수면 · 연잎 · 대나무)
@@ -1495,10 +1500,102 @@ export function createCampus(scene) {
     }
     root.add(g);
   }
-  addBamboo(51.5, 42.5, 5, 11);
-  addBamboo(52.0, 49.5, 5, 12);
-  addBamboo(48.0, 55.2, 4, 13);
-  addBamboo(33.2, 44.5, 4, 14);
+  addBamboo(-44.9, 41.5, 5, 11);
+  addBamboo(-44.6, 50.6, 5, 12);
+  addBamboo(-57.0, 52.8, 4, 13);
+  addBamboo(-63.2, 44.0, 4, 14);
+
+  // =====================================================================
+  // 교직원 주차장 — 아스팔트 + 흰 주차 구획선 + 파란/적갈 줄무늬 아치 캐노피 + 주차 차량
+  //   (운동장 오른쪽(동쪽) 정문 진입로 옆 — 실제 항공사진 하단 우측)
+  // =====================================================================
+  (function addParking() {
+    const PX0 = 36, PX1 = 70, PZ0 = 34, PZ1 = 62;
+    const cx = (PX0 + PX1) / 2, cz = (PZ0 + PZ1) / 2, pw = PX1 - PX0, pd = PZ1 - PZ0;
+    const g = new THREE.Group(); g.name = 'parking'; root.add(g);
+    // 아스팔트 바닥
+    const aTex = concreteTexture('#74767a', 'rgba(0,0,0,0.16)', 17); aTex.repeat.set(pw / 7, pd / 7);
+    const aGrain = grainTexture(73, 110); aGrain.repeat.set(pw / 4, pd / 4);
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(pw, pd), new THREE.MeshStandardMaterial({ map: aTex, roughness: 0.95, roughnessMap: aGrain, bumpMap: aGrain, bumpScale: 0.55, metalness: 0.02 }));
+    pad.rotation.x = -Math.PI / 2; pad.position.set(cx, 0.028, cz); pad.receiveShadow = true; g.add(pad);
+    // 흰 주차 구획선 (인스턴싱 1 드로우콜): 북쪽 줄 8칸(z 35.2~41.2) + 남쪽 줄 8칸(z 54.8~60.8)
+    const lineTex = makeCanvas(64, 64, (c2) => { c2.fillStyle = 'rgba(240,238,228,0.9)'; c2.fillRect(0, 0, 64, 64); });
+    const lineMat = new THREE.MeshBasicMaterial({ map: lineTex, color: 0xe9e6da });
+    const lineGeo = new THREE.PlaneGeometry(0.14, 6.0);
+    const lines = [];
+    for (let k = 0; k <= 8; k++) lines.push([PX0 + 2.5 + k * 3.55, 38.2]);
+    for (let k = 0; k <= 8; k++) lines.push([PX0 + 2.5 + k * 3.55, 57.8]);
+    const lineInst = new THREE.InstancedMesh(lineGeo, lineMat, lines.length);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < lines.length; i++) {
+      dm.position.set(lines[i][0], 0.045, lines[i][1]); dm.rotation.set(-Math.PI / 2, 0, 0); dm.updateMatrix();
+      lineInst.setMatrixAt(i, dm.matrix);
+    }
+    lineInst.instanceMatrix.needsUpdate = true; g.add(lineInst);
+    // 구획선 가로 마감선 (북/남 줄 끝)
+    for (let r = 0; r < 2; r++) {
+      const zLine = r === 0 ? 41.2 : 54.8;
+      const barrier = new THREE.Mesh(new THREE.BoxGeometry(pw - 4, 0.14, 0.3), new THREE.MeshStandardMaterial({ color: 0xcfccc0, roughness: 0.85 }));
+      barrier.position.set(cx, 0.07, zLine); barrier.castShadow = true; barrier.receiveShadow = true; g.add(barrier);
+    }
+    // 파란/적갈 줄무늬 아치형 캐노피 (길이 30m, 폭 6m)
+    const stripeTex = makeCanvas(64, 64, (c2) => {
+      c2.fillStyle = '#3b6ea8'; c2.fillRect(0, 0, 64, 30);
+      c2.fillStyle = '#9b5a49'; c2.fillRect(0, 32, 64, 32);
+      c2.fillStyle = 'rgba(0,0,0,0.16)'; c2.fillRect(0, 29, 64, 3);
+    });
+    stripeTex.wrapS = THREE.RepeatWrapping; stripeTex.wrapT = THREE.RepeatWrapping;
+    stripeTex.repeat.set(1, 15);
+    const archR = 3.0, archLen = 30, archCx = cx, archCz = 38.2, archY = 2.35;
+    const archGeo = new THREE.CylinderGeometry(archR, archR, archLen, 32, 1, true, -Math.PI / 2, Math.PI);
+    archGeo.rotateX(-Math.PI / 2); archGeo.rotateY(Math.PI / 2);
+    const archMat = new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.6, metalness: 0.2, side: THREE.DoubleSide });
+    const arch = new THREE.Mesh(archGeo, archMat);
+    arch.position.set(archCx, archY, archCz); arch.castShadow = true; arch.receiveShadow = true; g.add(arch);
+    // 캐노피 양 끝 반원 캡
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x8f9498, roughness: 0.7, side: THREE.DoubleSide });
+    for (let s2 = -1; s2 <= 1; s2 += 2) {
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(archR, 24, 0, Math.PI), capMat);
+      cap.rotation.y = s2 * Math.PI / 2; cap.position.set(archCx + s2 * (archLen / 2), archY, archCz); g.add(cap);
+    }
+    // 기둥 (스틸, 인스턴싱)
+    const postGeo = new THREE.CylinderGeometry(0.11, 0.13, archY, 12);
+    const postMat2 = new THREE.MeshStandardMaterial({ color: 0x9aa0a4, roughness: 0.5, metalness: 0.45 });
+    const postPts = [];
+    for (let k = 0; k < 5; k++) {
+      const px = archCx - archLen / 2 + 1.0 + k * ((archLen - 2.0) / 4);
+      postPts.push([px, archCz - archR + 0.25]); postPts.push([px, archCz + archR - 0.25]);
+    }
+    const postInst = new THREE.InstancedMesh(postGeo, postMat2, postPts.length);
+    for (let i = 0; i < postPts.length; i++) {
+      dm.position.set(postPts[i][0], archY / 2, postPts[i][1]); dm.rotation.set(0, 0, 0); dm.updateMatrix();
+      postInst.setMatrixAt(i, dm.matrix);
+      colliders.push({ minX: postPts[i][0] - 0.22, maxX: postPts[i][0] + 0.22, minZ: postPts[i][1] - 0.22, maxZ: postPts[i][1] + 0.22, building: null, active: true, tag: 'parking-post' });
+    }
+    postInst.instanceMatrix.needsUpdate = true; postInst.castShadow = true; g.add(postInst);
+    // 주차된 차량 6대 (몸체·캐빈 2개 인스턴스 메시 + 인스턴스 색)
+    const parked = [
+      [41.2, 38.2, 0], [48.3, 38.2, 0], [55.4, 38.2, 0], [62.5, 38.2, 0],
+      [44.8, 57.8, Math.PI], [59.0, 57.8, Math.PI],
+    ];
+    const carCols = [0xe6e4de, 0xb9bcc0, 0x4a4f55, 0x55697c, 0x9a5b52, 0xcfc7b4];
+    const bodyGeo = new THREE.BoxGeometry(1.78, 0.66, 4.15); bodyGeo.translate(0, 0.62, 0);
+    const cabGeo = new THREE.BoxGeometry(1.58, 0.52, 2.1); cabGeo.translate(0, 1.18, -0.18);
+    const carMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.45 });
+    const bodyInst = new THREE.InstancedMesh(bodyGeo, carMat, parked.length);
+    const cabInst = new THREE.InstancedMesh(cabGeo, carMat, parked.length);
+    const cc = new THREE.Color();
+    for (let i = 0; i < parked.length; i++) {
+      dm.position.set(parked[i][0], 0.03, parked[i][1]); dm.rotation.set(0, parked[i][2], 0); dm.scale.set(1, 1, 1); dm.updateMatrix();
+      bodyInst.setMatrixAt(i, dm.matrix); cabInst.setMatrixAt(i, dm.matrix);
+      cc.setHex(carCols[i % carCols.length]); bodyInst.setColorAt(i, cc); cabInst.setColorAt(i, cc);
+      colliders.push({ minX: parked[i][0] - 1.0, maxX: parked[i][0] + 1.0, minZ: parked[i][1] - 2.15, maxZ: parked[i][1] + 2.15, building: null, active: true, tag: 'parked' });
+    }
+    bodyInst.instanceMatrix.needsUpdate = true; cabInst.instanceMatrix.needsUpdate = true;
+    bodyInst.instanceColor.needsUpdate = true; cabInst.instanceColor.needsUpdate = true;
+    bodyInst.castShadow = true; bodyInst.receiveShadow = true; cabInst.castShadow = true;
+    g.add(bodyInst); g.add(cabInst);
+  })();
 
   // =====================================================================
   // 캠퍼스를 둘러싼 숲 — 짙은 침엽수(InstancedMesh) + 가을 단풍나무(InstancedMesh)
@@ -1509,8 +1606,12 @@ export function createCampus(scene) {
       if (z > 62.5) return true;
       const fx = (x - FIELD_POS.x) / (FIELD_POS.rx + 4.5), fz = (z - FIELD_POS.z) / (FIELD_POS.rz + 4.5);
       if (fx * fx + fz * fz < 1) return true;
-      if (x > -34 && x < 34 && z > -27 && z < 34) return true;
-      if (Math.abs(x) < 26 && z > 56) return true;
+      if (x > -24 && x < 38 && z > -22 && z < 10) return true;          // ㄷ자 중정
+      if (x > 26 && x < 66 && z > -16 && z < 32) return true;           // 동쪽 광장·진입로
+      if (x > 34 && x < 72 && z > 32 && z < 64) return true;            // 주차장
+      if (x > -24 && x < 24 && z > 56) return true;                     // 정문 apron
+      if (x > -22 && x < 4 && z > 18 && z < 34) return true;            // 중앙 현관 광장
+      if (x > 27 && x < 34 && z > 28 && z < 63) return true;            // 운동장 동쪽 산책로
       for (let i = 0; i < colliders.length; i++) {
         const c = colliders[i];
         if (x > c.minX - pad && x < c.maxX + pad && z > c.minZ - pad && z < c.maxZ + pad) return true;
@@ -1538,9 +1639,9 @@ export function createCampus(scene) {
     }
     // 침엽수(소나무/전나무): 북쪽 뒤편·서쪽·동쪽 가장자리·남쪽 모서리
     const pineBands = [
-      [34, -116, 116, -96, -82], [28, -116, -78, -80, 58], [28, 78, 116, -80, 58],
-      [8, -112, -72, 36, 60], [8, 72, 112, 36, 60],
-      [5, -34, 44, -54, -44], [3, -34, -24, -56, -48],
+      [34, -116, 116, -96, -80], [24, -116, -80, -78, 58], [24, 80, 116, -78, 58],
+      [8, -112, -72, 36, 60], [6, 74, 112, 36, 60],
+      [5, -36, 42, -52, -40], [3, -80, -40, -70, -44],
     ];
     const pines = [];
     for (let i = 0; i < pineBands.length; i++) {
@@ -1550,7 +1651,7 @@ export function createCampus(scene) {
     }
     // 가을 단풍나무: 숲 가장자리·연못가·별관 주변에 포인트
     const autumnBands = [
-      [7, -104, -70, -70, 58, 7.0], [7, 70, 104, -70, 58, 7.0], [7, -100, 100, -95, -83, 7.0],
+      [7, -106, -72, -68, 58, 7.0], [6, 70, 106, -68, 58, 7.0], [7, -100, 100, -95, -81, 7.0],
     ];
     const autumns = [];
     for (let i = 0; i < autumnBands.length; i++) {
@@ -1558,7 +1659,7 @@ export function createCampus(scene) {
       const pts = sampleBand(b[0], b[1], b[2], b[3], b[4], b[5]);
       for (let k = 0; k < pts.length; k++) autumns.push(pts[k]);
     }
-    const manual = [[57.5, 43], [58.5, 57], [-72, 33], [-82, 60], [68, 20]];
+    const manual = [[-44, 42.5], [-44, 50.5], [-64, 51], [66, 30], [-70, 38], [72, 62]];
     for (let i = 0; i < manual.length; i++) {
       if (!blocked(manual[i][0], manual[i][1], 2.4)) { autumns.push(manual[i]); placed.push(manual[i]); }
     }

@@ -4,10 +4,10 @@
 //   시작 화면 시네마틱 카메라 · 미니맵 · Web Audio 효과음 · 게임 진행
 // =====================================================================
 import * as THREE from 'three';
-import { createCampus } from './city.js?v=5';
-import { Car } from './car.js?v=5';
-import { DroneSquad } from './police.js?v=5';
-import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=5';
+import { createCampus } from './city.js?v=6';
+import { Car } from './car.js?v=6';
+import { DroneSquad } from './police.js?v=6';
+import { Effects, FESTIVE, FIREWORK_COLORS } from './effects.js?v=6';
 
 // ---------- 에러 수집 (검증·디버그용) ----------
 const errors = window.__daejiErrors || [];
@@ -635,7 +635,9 @@ function boot() {
     if (S.fireCd > 0) return;
     S.fireCd = 0.42; S.shots++;
     const f = car.getForward(tmpV);
-    const origin = new THREE.Vector3(car.pos.x + f.x * 1.1, 2.1, car.pos.z + f.z * 1.1);
+    // 탱크 주포 포구에서 발사 + 포신 리코일/포구 섬광
+    const origin = new THREE.Vector3(car.pos.x + f.x * 3.4, 1.72, car.pos.z + f.z * 3.4);
+    if (car.recoil) car.recoil();
     let dist = 20;
     for (let s = 3; s <= 22; s += 1) {
       const px = car.pos.x + f.x * s, pz = car.pos.z + f.z * s;
@@ -906,7 +908,6 @@ function boot() {
   // =====================================================================
   const keys = { up: false, down: false, left: false, right: false, boost: false };
   const pulse = { f: 0, b: 0, l: 0, r: 0 };
-  const joy = { active: false, id: -1, x: 0, y: 0 };
 
   window.addEventListener('keydown', function (e) {
     const c = e.code;
@@ -930,50 +931,50 @@ function boot() {
     else if (c === 'KeyD' || c === 'ArrowRight') keys.right = false;
     else if (c === 'ShiftLeft' || c === 'ShiftRight') keys.boost = false;
   });
+  // ----- 터치 십자가(+) D-pad — 포인터별 멀티터치 (전진 + 좌/우 회전 동시) -----
+  const dpadState = { up: {}, down: {}, left: {}, right: {} };
+  const dpadBtns = {};
+  function dpadHeld(dir) {
+    const st = dpadState[dir];
+    for (const k in st) { if (st[k]) return true; }
+    return false;
+  }
+  function clearDpad() {
+    for (const dir in dpadState) { dpadState[dir] = {}; if (dpadBtns[dir]) dpadBtns[dir].classList.remove('on'); }
+  }
+  (function bindDpad() {
+    const pad = $('dpad');
+    if (!pad) return;
+    const btns = pad.querySelectorAll('.dpad-btn');
+    for (let i = 0; i < btns.length; i++) {
+      const btn = btns[i], dir = btn.getAttribute('data-dir');
+      dpadBtns[dir] = btn;
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        dpadState[dir][e.pointerId] = true;
+        btn.classList.add('on');
+        try { btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        if (dir === 'up') pulse.f = Math.max(pulse.f, 0.5);
+        else if (dir === 'down') pulse.b = Math.max(pulse.b, 0.5);
+        else if (dir === 'left') pulse.l = Math.max(pulse.l, 0.5);
+        else if (dir === 'right') pulse.r = Math.max(pulse.r, 0.5);
+      });
+      const release = function (e) {
+        if (!dpadState[dir][e.pointerId]) return;
+        delete dpadState[dir][e.pointerId];
+        if (!dpadHeld(dir)) btn.classList.remove('on');
+      };
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('lostpointercapture', release);
+      btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      btn.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    }
+  })();
   window.addEventListener('blur', function () {
     keys.up = false; keys.down = false; keys.left = false; keys.right = false; keys.boost = false;
-    joy.active = false; joy.x = 0; joy.y = 0;
-    const k = $('joyKnob'); if (k) k.style.transform = 'translate(0px,0px)';
+    clearDpad();
   });
-
-  // ----- 터치 조이스틱 -----
-  const joyEl = $('joystick');
-  const knobEl = $('joyKnob');
-  function setJoyFromEvent(e) {
-    const r = joyEl.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    let dx = e.clientX - cx, dy = e.clientY - cy;
-    const maxR = r.width * 0.34;
-    const len = Math.sqrt(dx * dx + dy * dy);
-    if (len > maxR) { dx = dx / len * maxR; dy = dy / len * maxR; }
-    joy.x = dx / maxR; joy.y = dy / maxR;
-    if (knobEl) knobEl.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
-  }
-  if (joyEl) {
-    joyEl.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      joy.active = true; joy.id = e.pointerId;
-      try { joyEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      setJoyFromEvent(e);
-      // 톡 치기(탭)만 해도 그 방향으로 살짝 출발하도록 펄스 부여
-      if (joy.y < -0.25) pulse.f = Math.max(pulse.f, 0.55);
-      else if (joy.y > 0.25) pulse.b = Math.max(pulse.b, 0.55);
-      if (joy.x < -0.25) pulse.l = Math.max(pulse.l, 0.55);
-      else if (joy.x > 0.25) pulse.r = Math.max(pulse.r, 0.55);
-    });
-    joyEl.addEventListener('pointermove', function (e) {
-      if (!joy.active || e.pointerId !== joy.id) return;
-      setJoyFromEvent(e);
-    });
-    const endJoy = function (e) {
-      if (!joy.active || e.pointerId !== joy.id) return;
-      joy.active = false; joy.x = 0; joy.y = 0;
-      if (knobEl) knobEl.style.transform = 'translate(0px,0px)';
-    };
-    joyEl.addEventListener('pointerup', endJoy);
-    joyEl.addEventListener('pointercancel', endJoy);
-    joyEl.addEventListener('lostpointercapture', endJoy);
-  }
 
   // ----- 액션 버튼 -----
   function bindHold(id, fn) {
@@ -1067,7 +1068,16 @@ function boot() {
 
     // ---------- 시작 화면 (어트랙트) ----------
     if (!S.running) {
-      attractCamera(S.now);
+      if (forceTopView) {
+        // 위성사진 비교용 수직 탑뷰 (디버그 전용)
+        camera.up.set(0, 0, -1);
+        camera.position.set(0, 206, -16);
+        camera.lookAt(0, 0, -16);
+        if (Math.abs(camera.fov - 44) > 0.01) { camera.fov = 44; camera.updateProjectionMatrix(); }
+      } else {
+        if (camera.up.y !== 1) camera.up.set(0, 1, 0);
+        attractCamera(S.now);
+      }
       campus.update(dt, S.now);
       effects.update(dt, S.now);
       updateHUD(); drawMinimap();
@@ -1105,12 +1115,11 @@ function boot() {
     if (keys.down) throttle -= 1;
     if (keys.right) steer += 1;
     if (keys.left) steer -= 1;
-    if (joy.active) {
-      if (joy.y < -0.15) throttle += clamp((-joy.y - 0.12) * 1.5, 0, 1);
-      else if (joy.y > 0.15) throttle -= clamp((joy.y - 0.12) * 1.5, 0, 1);
-      if (joy.x > 0.15) steer += clamp((joy.x - 0.12) * 1.5, 0, 1);
-      else if (joy.x < -0.15) steer -= clamp((-joy.x - 0.12) * 1.5, 0, 1);
-    }
+    // 십자가 D-pad (멀티터치): 전진/후진 + 좌/우 회전 동시 입력
+    if (dpadHeld('up')) throttle += 1;
+    else if (dpadHeld('down')) throttle -= 1;
+    if (dpadHeld('right')) steer += 1;
+    else if (dpadHeld('left')) steer -= 1;
     if (pulse.f > 0) { pulse.f -= dt; throttle = Math.max(throttle, 0.85); }
     if (pulse.b > 0) { pulse.b -= dt; throttle = Math.min(throttle, -0.85); }
     if (pulse.r > 0) { pulse.r -= dt; steer = Math.max(steer, 0.85); }
@@ -1126,6 +1135,7 @@ function boot() {
     squad.update(dt, S.now, car, {
       onAttack: onDroneAttack,
       canRam: Math.abs(car.speed) > 21 && (car.boosting || S.boostBurstT > 0 || Math.abs(car.speed) > 30),
+      colliders: campus.colliders,
     });
     // 별점 변동
     const ns = computeStars();
@@ -1134,7 +1144,7 @@ function boot() {
       S.stars = ns;
       onStarsChanged(prev, ns);
     }
-    squad.setStars(S.stars, S.now, car);
+    squad.setStars(S.stars, S.now, car, campus.colliders);
 
     chaseCamera(dt);
     // ---------- 모션 블러 강도: 속도² + 부스트 + 급회전 + 폭발 킥 ----------
@@ -1162,11 +1172,12 @@ function boot() {
   }
   window.addEventListener('resize', onResize);
 
-  // 시작 화면 연출: 차를 운동장 동쪽 광장(연못 북쪽)에 세워 두고 카메라가 천천히 흔들린다
-  car.reset(38, 36, 0.6);
+  // 시작 화면 연출: 탱크를 동쪽 광장(ㄷ자 열린 입구 앞)에 세워 두고 카메라가 천천히 흔들린다
+  car.reset(46, 24, 0.6);
   updateTimeBtn();
   updateEnv(0.016);
 
+  let forceTopView = false;
   let frameCount = 0;
   let lastDrawCalls = 0;
   let lastTriangles = 0;
@@ -1275,6 +1286,8 @@ function boot() {
       },
       warp: function (x, z, h) { car.reset(x, z, h === undefined ? car.heading : h); camState.inited = false; },
       setProgressStars: function (n) { S.stars = n; },
+      topView: function (on) { forceTopView = !!on; if (!on) camera.up.set(0, 1, 0); },
+      camAt: function (x, y, z, lx, ly, lz) { forceTopView = false; camera.up.set(0, 1, 0); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); camState.inited = false; },
     };
   }
 
