@@ -844,11 +844,13 @@ export function createCampus(scene) {
     // 회색 석재 + 토프 브라운 수평 밴드가 번갈아 쌓인 기둥
     const bands = 7, bh = 1.34;
     for (let i = 0; i < bands; i++) {
-      const isTaupe = (i % 2 === 1);
-      const hh = isTaupe ? bh * 0.42 : bh * 0.58;
-      const block = new THREE.Mesh(new THREE.BoxGeometry(isTaupe ? 2.55 : 2.9, hh, isTaupe ? 2.55 : 2.9), isTaupe ? stoneTaupeMat : stoneLightMat);
-      block.position.y = 1.0 + i * bh + hh / 2;
-      block.castShadow = true; block.receiveShadow = true; pg.add(block);
+      // 한 구간(1.34m)을 밝은 석재(아래 58%) + 토프 브라운 밴드(위 42%)로 빈틈없이 채운다
+      const segY = 1.0 + i * bh;
+      const hL = bh * 0.58, hT = bh * 0.42;
+      const light = new THREE.Mesh(new THREE.BoxGeometry(2.9, hL, 2.9), stoneLightMat);
+      light.position.y = segY + hL / 2; light.castShadow = true; light.receiveShadow = true; pg.add(light);
+      const taupe = new THREE.Mesh(new THREE.BoxGeometry(2.62, hT, 2.62), stoneTaupeMat);
+      taupe.position.y = segY + hL + hT / 2; taupe.castShadow = true; taupe.receiveShadow = true; pg.add(taupe);
     }
     const cap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.42, 3.2), beamTrimMat);
     cap.position.y = 1.0 + bands * bh + 0.21; cap.castShadow = true; pg.add(cap);
