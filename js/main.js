@@ -890,7 +890,7 @@ function boot() {
     setText('endBuildings', S.collapses + ' / ' + campus.buildings.length + '채');
     const el = $('endingOverlay');
     if (el) el.classList.add('show');
-    alertBanner('폭파율 100% 달성 — 축하합니다', 'calm');
+    alertBanner('폭파율 100% 달성 — 졸업 완료.', 'calm');
   }
   function endingFirework() {
     const x = (Math.random() - 0.5) * 150;
